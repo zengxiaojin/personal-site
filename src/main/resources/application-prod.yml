@@ -2,7 +2,7 @@
 #
 # 需要设置的环境变量：
 #   SPRING_PROFILES_ACTIVE=prod
-#   DATABASE_URL        例：jdbc:postgresql://主机名:5432/数据库名?sslmode=require
+#   DATABASE_URL        例：jdbc:postgresql://主机名/数据库名?sslmode=require
 #   DATABASE_USERNAME
 #   DATABASE_PASSWORD
 #   ADMIN_USERNAME      管理后台的用户名
@@ -10,16 +10,34 @@
 #   SITE_BASE_URL       例：https://example.dev
 
 server:
-  # 网站前面有 Cloudflare 等代理时，正确识别访问者使用的是 https
+  # 网站前面有 Cloud Run、Cloudflare 等代理时，正确识别访问者使用的是 https
   forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # 登录用的 Cookie 只通过 https 发送
+        secure: true
+        same-site: lax
 
 spring:
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+    hikari:
+      # 个人网站访问量小，少量连接就够用
+      maximum-pool-size: 5
+      # 空闲 1 分钟就断开全部连接，也不定时发送保活查询，
+      # 这样 Neon 能自动休眠，不会用光每月的免费额度
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
 
 app:
+  # 冒号后面留空：忘记设置时值为空，网站会拒绝启动。
+  # 不写冒号的话，「${ADMIN_PASSWORD}」这串文字会被当成真正的密码。
   admin:
-    username: ${ADMIN_USERNAME}
-    password: ${ADMIN_PASSWORD}
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+  site:
+    base-url: ${SITE_BASE_URL:}
