@@ -38,3 +38,57 @@ jobs:
       # 只确认镜像能打包成功，不上传到任何地方
       - name: 打包镜像
         run: docker build -t personal-site .
+
+  # 只有推送到 main 分支时才上线。
+  # 需要先运行 deploy/setup-gcp.sh，并在 GitHub 上添加它最后显示的两个变量，添加之前会自动跳过。
+  deploy:
+    name: 上线到 Cloud Run
+    runs-on: ubuntu-latest
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+
+    # 同一时间只允许一次上线，后来的排队等待
+    concurrency:
+      group: deploy-production
+
+    permissions:
+      contents: read
+      # 用来向 Google 证明「我是这个仓库的 GitHub Actions」，代替保存密钥
+      id-token: write
+
+    env:
+      REGION: asia-northeast1
+      SERVICE: personal-site
+      IMAGE: asia-northeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/personal-site/personal-site:${{ github.sha }}
+
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v5
+
+      - name: 打包镜像
+        run: docker build -t "$IMAGE" .
+
+      - name: 登录 Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github/providers/personal-site
+          service_account: github-deployer@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: 准备 gcloud 命令
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: 上传镜像
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker push "$IMAGE"
+
+      # 只换镜像，环境变量和密码沿用 Cloud Run 上已有的设置。
+      # 新版本启动失败时，访问不会切过去，旧版本继续运行。
+      - name: 换成新版本
+        run: gcloud run services update "$SERVICE" --region="$REGION" --image="$IMAGE" --quiet
+
+      - name: 确认网站能打开
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(status.url)')"
+          curl --fail --silent --show-error --output /dev/null --max-time 60 --retry 3 --retry-all-errors "$url/actuator/health"
+          echo "已上线：$url"

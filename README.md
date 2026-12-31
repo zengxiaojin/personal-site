@@ -34,7 +34,7 @@
 | Markdown | commonmark-java |
 | 构建 | Maven（Maven Wrapper） |
 | 测试 | JUnit 5、Mockito、MockMvc、Testcontainers |
-| 运行环境 | Docker、Docker Compose、GitHub Actions |
+| 运行环境 | Docker、Docker Compose、GitHub Actions、Google Cloud Run、Neon |
 
 ## 在自己的电脑上运行
 
@@ -103,27 +103,52 @@ src/main/resources
 
 ## 上线
 
-用 `Dockerfile` 打包成镜像：
+网站运行在 **Google Cloud Run**（东京），数据库用 **Neon**（新加坡）。平时的流程是：
 
-```bash
-docker build -t personal-site .
+```
+推送到 main → 自动测试 → 打包镜像 → 上传到镜像仓库 → 换成新版本 → 确认网站能打开
 ```
 
-运行时通过环境变量传入设置：
+新版本启动失败时，访问不会切过去，旧版本继续运行。
+
+### 第一次上线
+
+1. 在 [Neon](https://neon.com) 新建项目：地区选 Singapore，PostgreSQL 选 17。然后复制连接地址（`postgresql://` 开头）。
+2. 在 [Google Cloud](https://console.cloud.google.com) 新建项目并绑定结算账号，记下项目 ID。再到「结算 → 预算和提醒」设一个提醒。预算只会发通知，不会自动停止扣费。
+3. 打开 [Cloud Shell](https://shell.cloud.google.com)，运行下面的命令，按提示粘贴连接地址，设置管理后台的账号：
+
+   ```bash
+   git clone https://github.com/zengxiaojin/personal-site.git
+   cd personal-site
+   bash deploy/setup-gcp.sh 项目ID
+   ```
+
+4. 按脚本最后的提示，在 GitHub 上添加 `GCP_PROJECT_ID` 和 `GCP_PROJECT_NUMBER` 两个变量。
+5. 推送到 `main`，或者在 GitHub 的 Actions 页面重新运行最近一次 CI。
+
+想换数据库或管理员密码时，再运行一次 `deploy/setup-gcp.sh`，不想改的项目直接按回车。
+
+### 环境变量
+
+由 `deploy/setup-gcp.sh` 设置在 Cloud Run 上，换新版本时会沿用。带 * 的必须填，漏填时网站会拒绝启动。
 
 | 环境变量 | 内容 |
 |---|---|
 | `SPRING_PROFILES_ACTIVE` | 镜像里已经设为 `prod` |
-| `DATABASE_URL` | 例：`jdbc:postgresql://主机名:5432/数据库名?sslmode=require` |
-| `DATABASE_USERNAME` | 数据库用户名 |
-| `DATABASE_PASSWORD` | 数据库密码 |
-| `ADMIN_USERNAME` | 管理后台的用户名 |
-| `ADMIN_PASSWORD` | 管理后台的密码，请用足够长的随机密码 |
-| `SITE_BASE_URL` | 网站的正式地址，例：`https://example.dev` |
-| `PORT` | 监听的端口，不设时为 8080 |
+| `DATABASE_URL` * | 例：`jdbc:postgresql://主机名/数据库名?sslmode=require`。主机名不要带 `-pooler`，Flyway 需要直接连接 |
+| `DATABASE_USERNAME` * | 数据库用户名 |
+| `DATABASE_PASSWORD` * | 数据库密码，保存在 Secret Manager |
+| `ADMIN_USERNAME` * | 管理后台的用户名 |
+| `ADMIN_PASSWORD` * | 管理后台的密码，保存在 Secret Manager |
+| `SITE_BASE_URL` * | 网站的正式地址，例：`https://example.dev` |
+| `PORT` | 监听的端口，由 Cloud Run 指定，不设时为 8080 |
 
-健康检查地址是 `/actuator/health`。
+健康检查地址是 `/actuator/health`。它会查询数据库，不要用监控工具频繁访问，否则 Neon 无法休眠，会用光免费额度。
+
+### 不依赖 Cloud Run
+
+镜像可以在任何支持 Docker 的地方运行：用 `docker build -t personal-site .` 打包，再传入上面的环境变量。网站前面必须有 https，否则登录不了管理后台。
 
 ## 自动测试
 
-代码推送到 GitHub 的 `main` 分支或发起 Pull Request 时，GitHub Actions 会自动运行全部测试，并确认 Docker 镜像能打包成功。设置在 `.github/workflows/ci.yml`。
+代码推送到 GitHub 的 `main` 分支或发起 Pull Request 时，GitHub Actions 会自动运行全部测试，并确认 Docker 镜像能打包成功。推送到 `main` 时，通过后还会自动上线。设置在 `.github/workflows/ci.yml`。
