@@ -37,3 +37,6 @@ build/
 
 ### 下書き（非公開） ###
 内容草稿.md
+
+# GitHub Actions 登录 Google Cloud 时生成的临时凭证
+gha-creds-*.json
