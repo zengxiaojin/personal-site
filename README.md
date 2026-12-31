@@ -30,7 +30,7 @@
 | 语言 | Java 25 |
 | 框架 | Spring Boot 4.0（Spring MVC、Spring Security、Bean Validation） |
 | 页面 | Thymeleaf、HTML、CSS（没有使用前端框架） |
-| 数据库 | PostgreSQL 17、MyBatis、Flyway |
+| 数据库 | PostgreSQL 18、MyBatis、Flyway |
 | Markdown | commonmark-java |
 | 构建 | Maven（Maven Wrapper） |
 | 测试 | JUnit 5、Mockito、MockMvc、Testcontainers |
@@ -113,7 +113,7 @@ src/main/resources
 
 ### 第一次上线
 
-1. 在 [Neon](https://neon.com) 新建项目：地区选 Singapore，PostgreSQL 选 17。然后复制连接地址（`postgresql://` 开头）。
+1. 在 [Neon](https://neon.com) 新建项目：地区选 Singapore，PostgreSQL 选 18。然后复制连接地址（`postgresql://` 开头）。
 2. 在 [Google Cloud](https://console.cloud.google.com) 新建项目并绑定结算账号，记下项目 ID。再到「结算 → 预算和提醒」设一个提醒。预算只会发通知，不会自动停止扣费。
 3. 打开 [Cloud Shell](https://shell.cloud.google.com)，运行下面的命令，按提示粘贴连接地址，设置管理后台的账号：
 

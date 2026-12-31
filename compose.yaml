@@ -6,7 +6,7 @@ name: personal-site
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: personal_site
       POSTGRES_USER: personal_site
@@ -15,7 +15,9 @@ services:
       # 用数据库工具连接时：localhost:15432
       - "15432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # 从 18 开始，官方镜像要求挂载到上一级目录，数据会放在里面的 18/docker
+      - postgres-18-data:/var/lib/postgresql
 
 volumes:
-  postgres-data:
+  # 不同大版本的数据文件不通用，所以名字里带上版本号
+  postgres-18-data:
