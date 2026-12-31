@@ -167,8 +167,9 @@ create_or_update_service() {
 		gcloud run services update "$SERVICE" "${options[@]}"
 	else
 		# 先放一个 Google 的示例页面占位，第一次自动部署时会换成真正的网站
+		# 让所有人都能访问。不用 --allow-unauthenticated，因为项目属于某个组织时，组织的默认规则会拦住它
 		gcloud run deploy "$SERVICE" --image=us-docker.pkg.dev/cloudrun/container/hello \
-			--allow-unauthenticated "${options[@]}"
+			--no-invoker-iam-check "${options[@]}"
 	fi
 }
 
