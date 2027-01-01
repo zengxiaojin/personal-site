@@ -51,6 +51,14 @@ class ProdConfigTest {
 		contextRunner.withPropertyValues(others).run(context -> assertThat(context).hasFailed());
 	}
 
+	@Test
+	@DisplayName("登录用的 Cookie 叫 __session，否则经过 Firebase Hosting 时会被去掉，登录不了后台")
+	void usesSessionCookieNameAllowedByFirebaseHosting() {
+		contextRunner.withPropertyValues(ALL_VARIABLES)
+			.run(context -> assertThat(context.getEnvironment().getProperty("server.servlet.session.cookie.name"))
+				.isEqualTo("__session"));
+	}
+
 	@Configuration
 	@EnableConfigurationProperties(AppProperties.class)
 	static class PropertiesConfig {

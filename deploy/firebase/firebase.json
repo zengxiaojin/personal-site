@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "target": "site",
+    "public": "public",
+    "ignore": ["**/.*"],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "personal-site",
+          "region": "asia-northeast1"
+        }
+      }
+    ]
+  }
+}

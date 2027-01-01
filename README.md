@@ -128,6 +128,25 @@ src/main/resources
 
 想换数据库或管理员密码时，再运行一次 `deploy/setup-gcp.sh`，不想改的项目直接按回车。
 
+### 换成短地址
+
+Cloud Run 自动生成的地址很长，所以在前面放了 **Firebase Hosting**，用免费的 `网站名字.web.app` 访问。它只负责把所有请求转发给 Cloud Run，设置在 `deploy/firebase/firebase.json`；`public` 文件夹必须存在，但故意留空，因为里面的文件会优先于网站的页面显示。
+
+只需要做一次，以后推送到 `main` 不用重新设置：
+
+1. 在 [Firebase](https://console.firebase.google.com) 新建项目的页面最下面，选择「将 Firebase 添加到 Google Cloud 项目」，选中现有的项目。加上以后不能完全移除。
+2. 打开 [Cloud Shell](https://shell.cloud.google.com)，在 `personal-site` 文件夹里运行下面的命令。网站名字在整个 Firebase 里不能重复，最多 30 个字符：
+
+   ```bash
+   cd deploy/firebase
+   firebase use 项目ID
+   firebase hosting:sites:create 网站名字
+   firebase target:apply hosting site 网站名字
+   firebase deploy --only hosting
+   gcloud run services update personal-site --region=asia-northeast1 --project=项目ID \
+     --update-env-vars=SITE_BASE_URL=https://网站名字.web.app
+   ```
+
 ### 环境变量
 
 由 `deploy/setup-gcp.sh` 设置在 Cloud Run 上，换新版本时会沿用。带 * 的必须填，漏填时网站会拒绝启动。
