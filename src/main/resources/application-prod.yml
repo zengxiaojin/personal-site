@@ -12,6 +12,10 @@
 server:
   # 网站前面有 Cloud Run、Cloudflare 等代理时，正确识别访问者使用的是 https
   forward-headers-strategy: framework
+  tomcat:
+    # 跳转时只写路径，不写域名。Firebase Hosting 不会告诉网站访问者用的是哪个域名，
+    # 写了域名的话，打开后台时会跳到 Cloud Run 的长地址
+    use-relative-redirects: true
   servlet:
     session:
       cookie:
