@@ -1,6 +1,6 @@
 # personal-site
 
-曾进的个人网站。用来记录学到的东西、做过的东西和喜欢的东西，打算一直维护下去。
+曾进的个人网站：**[zengjin.dev](https://zengjin.dev)**。用来记录学到的东西、做过的东西和喜欢的东西，打算一直维护下去。
 
 目前只有中文版，以后会加上日文版和英文版。
 
@@ -128,9 +128,15 @@ src/main/resources
 
 想换数据库或管理员密码时，再运行一次 `deploy/setup-gcp.sh`，不想改的项目直接按回车。
 
-### 换成短地址
+### 使用自己的域名
 
-Cloud Run 自动生成的地址很长，所以在前面放了 **Firebase Hosting**，用免费的 `网站名字.web.app` 访问。它只负责把所有请求转发给 Cloud Run，设置在 `deploy/firebase/firebase.json`；`public` 文件夹必须存在，但故意留空，因为里面的文件会优先于网站的页面显示。
+Cloud Run 自动生成的地址很长，所以在前面放了 **Firebase Hosting**，再接上自己的域名：
+
+```
+zengjin.dev → Firebase Hosting（https 证书、转发） → Cloud Run
+```
+
+Firebase Hosting 只负责把所有请求转发给 Cloud Run，设置在 `deploy/firebase/firebase.json`；`public` 文件夹必须存在，但故意留空，因为里面的文件会优先于网站的页面显示。
 
 只需要做一次，以后推送到 `main` 不用重新设置：
 
@@ -143,9 +149,25 @@ Cloud Run 自动生成的地址很长，所以在前面放了 **Firebase Hosting
    firebase hosting:sites:create 网站名字
    firebase target:apply hosting site 网站名字
    firebase deploy --only hosting
-   gcloud run services update personal-site --region=asia-northeast1 --project=项目ID \
-     --update-env-vars=SITE_BASE_URL=https://网站名字.web.app
    ```
+
+   这时已经可以用 `网站名字.web.app` 访问。
+
+3. 在 Firebase 的 Hosting 页面给这个网站添加自定义网域 `zengjin.dev`，再到域名注册商 [Name.com](https://www.name.com) 添加它给出的两条记录，主机（Host）一栏留空：
+
+   | 类型 | 值 | 作用 |
+   |---|---|---|
+   | A | `199.36.158.100` | 把域名指向 Firebase Hosting |
+   | TXT | `hosting-site=zengjin-dev` | 证明域名是自己的，自动更新证书时也要用，不能删 |
+
+4. Firebase 办好 https 证书后，在 Cloud Shell 把网站的正式地址改成新域名，RSS 里的链接会用到它：
+
+   ```bash
+   gcloud run services update personal-site --region=asia-northeast1 --project=项目ID \
+     --update-env-vars=SITE_BASE_URL=https://zengjin.dev
+   ```
+
+域名每年要续费，下次到期是 2028 年 1 月 1 日。
 
 ### 环境变量
 
