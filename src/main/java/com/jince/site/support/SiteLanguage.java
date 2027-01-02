@@ -17,9 +17,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum SiteLanguage {
 
-	ZH("", Locale.SIMPLIFIED_CHINESE, "中", "中文", "中文"),
-	JA("/ja", Locale.JAPANESE, "日", "日本語", "日文"),
+	ZH("/zh", Locale.SIMPLIFIED_CHINESE, "中", "中文", "中文"),
+	JA("", Locale.JAPANESE, "日", "日本語", "日文"),
 	EN("/en", Locale.ENGLISH, "EN", "English", "英文");
+
+	/** 打开网站时默认显示的语言，网址没有前缀 */
+	private static final SiteLanguage DEFAULT = JA;
 
 	private final String prefix;
 
@@ -35,26 +38,26 @@ public enum SiteLanguage {
 	private final String adminName;
 
 	/**
-	 * 从网址判断语言：/ja/about 是日文，/about 是中文。
+	 * 从网址判断语言：/zh/about 是中文，/en/about 是英文，/about 是日文。
 	 */
 	public static SiteLanguage fromPath(String path) {
 		// 让每种语言轮流检查
 		for (SiteLanguage language : values()) {
-			// 中文没有前缀，不用检查，直接看下一种
-			if (language == ZH) {
+			// 默认的语言没有前缀，不用检查，直接看下一种
+			if (language == DEFAULT) {
 				continue;
 			}
-			// 网址正好是 /ja 或 /en
+			// 网址正好是 /zh 或 /en
 			if (path.equals(language.prefix)) {
 				return language;
 			}
-			// 网址以 /ja/ 或 /en/ 开头
+			// 网址以 /zh/ 或 /en/ 开头
 			if (path.startsWith(language.prefix + "/")) {
 				return language;
 			}
 		}
-		// 都不符合，就是中文
-		return ZH;
+		// 都不符合，就是默认的语言
+		return DEFAULT;
 	}
 
 	/**
@@ -66,7 +69,7 @@ public enum SiteLanguage {
 				return language;
 			}
 		}
-		return ZH;
+		return DEFAULT;
 	}
 
 	/**

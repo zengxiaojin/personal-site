@@ -49,8 +49,8 @@ class AdminTranslationTest {
 				"translations[EN].title", "English title")
 			.andExpect(redirectedUrl("/admin/posts"));
 
-		assertThat(open("/posts/new-post")).contains("中文标题").contains("中文正文");
-		assertThat(open("/ja/posts/new-post")).contains("日本語の題名").contains("日本語の概要").contains("日本語の本文");
+		assertThat(open("/zh/posts/new-post")).contains("中文标题").contains("中文正文");
+		assertThat(open("/posts/new-post")).contains("日本語の題名").contains("日本語の概要").contains("日本語の本文");
 		assertThat(open("/en/posts/new-post")).contains("English title").contains("中文正文");
 	}
 
@@ -65,11 +65,11 @@ class AdminTranslationTest {
 
 		submit("/admin/posts/" + id, "slug", "hello", "title", "网站开张了", "bodyMd", "正文", "status", "PUBLISHED",
 				"translations[JA].title", "修正後");
-		assertThat(open("/ja/posts/hello")).contains("修正後").doesNotContain("修正前");
+		assertThat(open("/posts/hello")).contains("修正後").doesNotContain("修正前");
 
 		submit("/admin/posts/" + id, "slug", "hello", "title", "网站开张了", "bodyMd", "正文", "status", "PUBLISHED",
 				"translations[JA].title", "  ");
-		assertThat(open("/ja/posts/hello")).contains("网站开张了");
+		assertThat(open("/posts/hello")).contains("网站开张了");
 		assertThat(count("post_translations")).isZero();
 	}
 
@@ -110,9 +110,9 @@ class AdminTranslationTest {
 
 		assertThat(open("/admin/profile")).contains("value=\"曾進\"").contains(">日本語の紹介</textarea>")
 			.contains(">日本語の自己紹介</textarea>").contains("value=\"Zeng Jin\"");
-		assertThat(open("/ja/about")).contains("日本語の自己紹介").contains("a@example.com");
+		assertThat(open("/about")).contains("日本語の自己紹介").contains("a@example.com");
 		assertThat(open("/en/")).contains("Hi, I'm Zeng Jin.").contains("中文介绍");
-		assertThat(open("/")).contains("你好，我是曾进。").contains("中文介绍");
+		assertThat(open("/zh/")).contains("你好，我是曾进。").contains("中文介绍");
 	}
 
 	@Test
@@ -126,7 +126,7 @@ class AdminTranslationTest {
 
 		assertThat(open("/admin/works/" + id + "/edit")).contains("value=\"このサイト\"")
 			.contains(">日本語の説明</textarea>").contains(">日本語の詳細</textarea>");
-		assertThat(open("/ja/works/this-site")).contains("このサイト").contains("日本語の説明").contains("日本語の詳細");
+		assertThat(open("/works/this-site")).contains("このサイト").contains("日本語の説明").contains("日本語の詳細");
 	}
 
 	@Test
@@ -138,7 +138,7 @@ class AdminTranslationTest {
 
 		assertThat(open("/admin/now/new")).contains(">中文近况</textarea>").contains(">日本語の近況</textarea>")
 			.contains(">News in English</textarea>");
-		assertThat(open("/ja/now")).contains("日本語の近況");
+		assertThat(open("/now")).contains("日本語の近況");
 		assertThat(open("/en/now")).contains("News in English");
 	}
 
@@ -152,7 +152,7 @@ class AdminTranslationTest {
 
 		assertThat(open("/admin/journey/" + id + "/edit")).contains("value=\"このサイトを作り始めた\"")
 			.contains(">補足の説明</textarea>");
-		assertThat(open("/ja/journey")).contains("このサイトを作り始めた").contains("補足の説明");
+		assertThat(open("/journey")).contains("このサイトを作り始めた").contains("補足の説明");
 	}
 
 	@Test
@@ -164,7 +164,18 @@ class AdminTranslationTest {
 
 		assertThat(open("/admin/likes/" + idOf("like_items") + "/edit")).contains("value=\"本\"")
 			.contains("value=\"ある本\"").contains(">日本語の感想</textarea>");
-		assertThat(open("/ja/likes")).contains(">本</h2>").contains("ある本").contains("日本語の感想");
+		assertThat(open("/likes")).contains(">本</h2>").contains("ある本").contains("日本語の感想");
+	}
+
+	@Test
+	@DisplayName("网站默认是日文，但后台的提示仍然是中文")
+	void adminMessagesStayChinese() throws Exception {
+		String page = submit("/admin/journey", "year", "abc", "title", "标题").andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString(StandardCharsets.UTF_8);
+
+		assertThat(page).contains("请填写数字");
 	}
 
 	/** 提交表单。后面的参数按「名字, 值, 名字, 值」的顺序写 */

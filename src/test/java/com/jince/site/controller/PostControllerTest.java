@@ -57,7 +57,7 @@ class PostControllerTest {
 	@DisplayName("文章列表页按年份显示文章")
 	void listShowsPostsGroupedByYear() throws Exception {
 		PostView post = TestData.postView("hello", "第一篇文章", PUBLISHED_AT);
-		when(postService.findPublishedGroupedByYear(SiteLanguage.ZH)).thenReturn(Map.of(2026, List.of(post)));
+		when(postService.findPublishedGroupedByYear(SiteLanguage.JA)).thenReturn(Map.of(2026, List.of(post)));
 
 		mockMvc.perform(get("/posts"))
 			.andExpect(status().isOk())
@@ -69,7 +69,7 @@ class PostControllerTest {
 	@Test
 	@DisplayName("文章正文页显示标题、日期和转成 HTML 的正文")
 	void detailShowsPost() throws Exception {
-		when(postService.getPublishedBySlug("hello", SiteLanguage.ZH))
+		when(postService.getPublishedBySlug("hello", SiteLanguage.JA))
 			.thenReturn(TestData.postView("hello", "第一篇文章", PUBLISHED_AT));
 
 		mockMvc.perform(get("/posts/hello"))
@@ -83,7 +83,7 @@ class PostControllerTest {
 	@Test
 	@DisplayName("文章不存在时返回 404")
 	void detailReturns404WhenMissing() throws Exception {
-		when(postService.getPublishedBySlug("nothing", SiteLanguage.ZH)).thenThrow(new NotFoundException("没有这篇文章"));
+		when(postService.getPublishedBySlug("nothing", SiteLanguage.JA)).thenThrow(new NotFoundException("没有这篇文章"));
 
 		mockMvc.perform(get("/posts/nothing"))
 			.andExpect(status().isNotFound());

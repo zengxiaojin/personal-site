@@ -64,7 +64,7 @@ public class SiteModelAdvice {
 	}
 
 	/**
-	 * 去掉语言前缀后的网址：/ja/about 和 /en/about 都是 /about。
+	 * 去掉语言前缀后的网址：/zh/about 和 /en/about 都是 /about。
 	 * 切换按钮在它前面加上各自的前缀，就能打开同一个页面的其他语言版本。
 	 */
 	@ModelAttribute("pagePath")

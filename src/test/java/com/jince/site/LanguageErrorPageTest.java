@@ -27,7 +27,7 @@ class LanguageErrorPageTest {
 	private int port;
 
 	@ParameterizedTest
-	@CsvSource({ "/nope, 没有找到这个页面, /posts", "/ja/nope, ページが見つかりません, /ja/posts",
+	@CsvSource({ "/nope, ページが見つかりません, /posts", "/zh/nope, 没有找到这个页面, /zh/posts",
 			"/en/nope, Page not found, /en/posts" })
 	@DisplayName("网址不存在时，404 页的文字和链接留在当前语言")
 	void notFoundPageStaysInCurrentLanguage(String path, String title, String expectedLink) throws Exception {

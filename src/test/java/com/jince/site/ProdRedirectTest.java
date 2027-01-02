@@ -34,17 +34,27 @@ class ProdRedirectTest {
 	@Test
 	@DisplayName("没有登录时打开后台，跳到登录页后仍然留在原来的域名")
 	void redirectToLoginKeepsCurrentDomain() throws Exception {
-		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/admin"))
+		HttpResponse<Void> response = open("/admin");
+
+		// 303 和 302 一样是跳转，并且要求浏览器用 GET 打开新地址
+		assertThat(response.statusCode()).isEqualTo(303);
+		assertThat(response.headers().firstValue("Location")).hasValue("/admin/login");
+	}
+
+	@Test
+	@DisplayName("打开日文以前的网址，跳转后仍然留在原来的域名")
+	void redirectFromOldJapaneseUrlKeepsCurrentDomain() throws Exception {
+		assertThat(open("/ja/about").headers().firstValue("Location")).hasValue("/about");
+	}
+
+	private HttpResponse<Void> open(String path) throws Exception {
+		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
 			.header("X-Forwarded-Proto", "https")
 			.build();
 
 		// HttpClient 默认不会自动跳转，可以直接看到跳转地址
 		try (HttpClient client = HttpClient.newHttpClient()) {
-			HttpResponse<Void> response = client.send(request, HttpResponse.BodyHandlers.discarding());
-
-			// 303 和 302 一样是跳转，并且要求浏览器用 GET 打开新地址
-			assertThat(response.statusCode()).isEqualTo(303);
-			assertThat(response.headers().firstValue("Location")).hasValue("/admin/login");
+			return client.send(request, HttpResponse.BodyHandlers.discarding());
 		}
 	}
 
