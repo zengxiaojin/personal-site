@@ -53,6 +53,17 @@
 			<p class="field__hint">草稿只有你能在后台看到；选「已发布」后，所有人都能看到。</p>
 		</div>
 
+		<!-- 日文、英文的翻译：已经填过或有错误时自动展开 -->
+		<details class="translation" th:each="translation : ${form.translations}"
+		         th:with="language=${translation.key}, path=${'translations[' + translation.key.name() + ']'}, lang=${translation.key.code}"
+		         th:open="${!translation.value.isEmpty() or #fields.hasErrors(path + '.*')}">
+			<summary th:text="${language.adminName + '（可以不填）'}">日文（可以不填）</summary>
+			<p class="field__hint">留空的项目会显示中文。</p>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.title'}, ${lang}, '标题', 200, null, false)}"></div>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.summary'}, ${lang}, '摘要', 500, 2, false)}"></div>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.bodyMd'}, ${lang}, '正文', null, 22, true)}"></div>
+		</details>
+
 		<div class="form__actions">
 			<button type="submit" class="button button--primary">保存</button>
 			<a th:href="@{/admin/posts}">取消</a>

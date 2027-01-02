@@ -19,4 +19,7 @@ public class NowEntry {
 
 	private OffsetDateTime updatedAt;
 
+	/** 当前语言的翻译。只有公开页面的查询会取出来，没有翻译时是 null */
+	private NowEntryTranslation translation;
+
 }

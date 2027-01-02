@@ -6,23 +6,40 @@
 		id, slug, title, summary, body_md, site_url, repo_url, year, sort_order, created_at, updated_at
 	</sql>
 
+	<!-- 公开页面用：作品和当前语言的翻译一起取出来（写法的说明见 PostMapper.xml） -->
+	<resultMap id="withTranslation" type="Work" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="WorkTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<sql id="selectWithTranslation">
+		SELECT w.id, w.slug, w.title, w.summary, w.body_md, w.site_url, w.repo_url, w.year, w.sort_order,
+		       w.created_at, w.updated_at,
+		       t.title AS t_title, t.summary AS t_summary, t.body_md AS t_body_md
+		FROM works w
+		LEFT JOIN work_translations t ON t.work_id = w.id AND t.language = #{language.code}
+	</sql>
+
+	<select id="findAllWithTranslation" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		ORDER BY w.sort_order, w.year DESC, w.id DESC
+	</select>
+
+	<select id="findTop" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		ORDER BY w.sort_order, w.year DESC, w.id DESC
+		LIMIT #{limit}
+	</select>
+
+	<select id="findBySlug" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		WHERE w.slug = #{slug}
+	</select>
+
 	<select id="findAll" resultType="Work">
 		SELECT <include refid="columns"/>
 		FROM works
 		ORDER BY sort_order, year DESC, id DESC
-	</select>
-
-	<select id="findTop" resultType="Work">
-		SELECT <include refid="columns"/>
-		FROM works
-		ORDER BY sort_order, year DESC, id DESC
-		LIMIT #{limit}
-	</select>
-
-	<select id="findBySlug" resultType="Work">
-		SELECT <include refid="columns"/>
-		FROM works
-		WHERE slug = #{slug}
 	</select>
 
 	<select id="findById" resultType="Work">
@@ -62,6 +79,23 @@
 	<delete id="delete">
 		DELETE FROM works
 		WHERE id = #{id}
+	</delete>
+
+	<select id="findTranslation" resultType="WorkTranslation">
+		SELECT title, summary, body_md
+		FROM work_translations
+		WHERE work_id = #{id}
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO work_translations (work_id, language, title, summary, body_md)
+		VALUES (#{id}, #{language.code}, #{translation.title}, #{translation.summary}, #{translation.bodyMd})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM work_translations
+		WHERE work_id = #{id}
 	</delete>
 
 </mapper>

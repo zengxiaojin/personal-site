@@ -1,6 +1,7 @@
 package com.jince.site.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -23,10 +24,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.jince.site.TestData;
 import com.jince.site.WebTestConfig;
-import com.jince.site.entity.Post;
+import com.jince.site.dto.PostView;
 import com.jince.site.exception.NotFoundException;
 import com.jince.site.service.PostService;
 import com.jince.site.service.ProfileService;
+import com.jince.site.support.SiteLanguage;
 
 /**
  * 文章页面的测试。只启动 Web 部分，Service 用替身代替。
@@ -48,14 +50,14 @@ class PostControllerTest {
 
 	@BeforeEach
 	void setUp() {
-		when(profileService.get()).thenReturn(TestData.profile());
+		when(profileService.get(any())).thenReturn(TestData.profile());
 	}
 
 	@Test
 	@DisplayName("文章列表页按年份显示文章")
 	void listShowsPostsGroupedByYear() throws Exception {
-		Post post = TestData.publishedPost("hello", "第一篇文章", PUBLISHED_AT);
-		when(postService.findPublishedGroupedByYear()).thenReturn(Map.of(2026, List.of(post)));
+		PostView post = TestData.postView("hello", "第一篇文章", PUBLISHED_AT);
+		when(postService.findPublishedGroupedByYear(SiteLanguage.ZH)).thenReturn(Map.of(2026, List.of(post)));
 
 		mockMvc.perform(get("/posts"))
 			.andExpect(status().isOk())
@@ -67,8 +69,8 @@ class PostControllerTest {
 	@Test
 	@DisplayName("文章正文页显示标题、日期和转成 HTML 的正文")
 	void detailShowsPost() throws Exception {
-		when(postService.getPublishedBySlug("hello"))
-			.thenReturn(TestData.publishedPost("hello", "第一篇文章", PUBLISHED_AT));
+		when(postService.getPublishedBySlug("hello", SiteLanguage.ZH))
+			.thenReturn(TestData.postView("hello", "第一篇文章", PUBLISHED_AT));
 
 		mockMvc.perform(get("/posts/hello"))
 			.andExpect(status().isOk())
@@ -81,7 +83,7 @@ class PostControllerTest {
 	@Test
 	@DisplayName("文章不存在时返回 404")
 	void detailReturns404WhenMissing() throws Exception {
-		when(postService.getPublishedBySlug("nothing")).thenThrow(new NotFoundException("没有这篇文章"));
+		when(postService.getPublishedBySlug("nothing", SiteLanguage.ZH)).thenThrow(new NotFoundException("没有这篇文章"));
 
 		mockMvc.perform(get("/posts/nothing"))
 			.andExpect(status().isNotFound());

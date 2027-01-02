@@ -1,16 +1,17 @@
 package com.jince.site.controller;
 
+import java.util.Locale;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import com.jince.site.dto.NowView;
 import com.jince.site.service.JourneyService;
 import com.jince.site.service.LikeService;
-import com.jince.site.service.MarkdownService;
 import com.jince.site.service.NowService;
 import com.jince.site.service.PostService;
 import com.jince.site.service.WorkService;
+import com.jince.site.support.SiteLanguage;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,17 +40,14 @@ public class HomeController {
 
 	private final LikeService likeService;
 
-	private final MarkdownService markdownService;
-
 	@GetMapping("/")
-	public String index(Model model) {
-		nowService.findLatest()
-			.map(entry -> new NowView(entry, markdownService.toHtml(entry.getBodyMd())))
-			.ifPresent(now -> model.addAttribute("now", now));
-		model.addAttribute("posts", postService.findLatestPublished(POST_COUNT));
-		model.addAttribute("works", workService.findTop(WORK_COUNT));
-		model.addAttribute("journey", journeyService.findRecent(JOURNEY_COUNT));
-		model.addAttribute("likes", likeService.findRecent(LIKE_COUNT));
+	public String index(Model model, Locale locale) {
+		SiteLanguage language = SiteLanguage.of(locale);
+		nowService.findLatest(language).ifPresent(now -> model.addAttribute("now", now));
+		model.addAttribute("posts", postService.findLatestPublished(POST_COUNT, language));
+		model.addAttribute("works", workService.findTop(WORK_COUNT, language));
+		model.addAttribute("journey", journeyService.findRecent(JOURNEY_COUNT, language));
+		model.addAttribute("likes", likeService.findRecent(LIKE_COUNT, language));
 		return "index";
 	}
 

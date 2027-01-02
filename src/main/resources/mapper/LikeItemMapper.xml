@@ -6,17 +6,46 @@
 		id, category, title, note, url, sort_order, created_at, updated_at
 	</sql>
 
+	<!-- 公开页面用：喜欢的东西和当前语言的翻译一起取出来（写法的说明见 PostMapper.xml） -->
+	<resultMap id="withTranslation" type="LikeItem" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="LikeItemTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<!-- 类别的翻译只要在其中一项里填过，同一类别的其他项也会用上：
+	     自己没填时（COALESCE 的第二项），去同一类别里找最早填过的那一个 -->
+	<sql id="selectWithTranslation">
+		SELECT i.id, i.category, i.title, i.note, i.url, i.sort_order, i.created_at, i.updated_at,
+		       COALESCE(t.category, (
+		           SELECT other_t.category
+		           FROM like_items other
+		           JOIN like_item_translations other_t ON other_t.like_item_id = other.id
+		           WHERE other.category = i.category
+		             AND other_t.language = #{language.code}
+		             AND other_t.category IS NOT NULL
+		           ORDER BY other.id
+		           LIMIT 1
+		       )) AS t_category,
+		       t.title AS t_title, t.note AS t_note
+		FROM like_items i
+		LEFT JOIN like_item_translations t ON t.like_item_id = i.id AND t.language = #{language.code}
+	</sql>
+
+	<select id="findAllWithTranslation" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		ORDER BY i.category, i.sort_order, i.id
+	</select>
+
+	<select id="findRecent" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		ORDER BY i.created_at DESC, i.id DESC
+		LIMIT #{limit}
+	</select>
+
 	<select id="findAll" resultType="LikeItem">
 		SELECT <include refid="columns"/>
 		FROM like_items
 		ORDER BY category, sort_order, id
-	</select>
-
-	<select id="findRecent" resultType="LikeItem">
-		SELECT <include refid="columns"/>
-		FROM like_items
-		ORDER BY created_at DESC, id DESC
-		LIMIT #{limit}
 	</select>
 
 	<select id="findById" resultType="LikeItem">
@@ -44,6 +73,23 @@
 	<delete id="delete">
 		DELETE FROM like_items
 		WHERE id = #{id}
+	</delete>
+
+	<select id="findTranslation" resultType="LikeItemTranslation">
+		SELECT category, title, note
+		FROM like_item_translations
+		WHERE like_item_id = #{id}
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO like_item_translations (like_item_id, language, category, title, note)
+		VALUES (#{id}, #{language.code}, #{translation.category}, #{translation.title}, #{translation.note})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM like_item_translations
+		WHERE like_item_id = #{id}
 	</delete>
 
 </mapper>

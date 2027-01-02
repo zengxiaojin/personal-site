@@ -6,6 +6,28 @@
 		id, body_md, created_at, updated_at
 	</sql>
 
+	<!-- 公开页面用：近况和当前语言的翻译一起取出来（写法的说明见 PostMapper.xml） -->
+	<resultMap id="withTranslation" type="NowEntry" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="NowEntryTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<sql id="selectWithTranslation">
+		SELECT n.id, n.body_md, n.created_at, n.updated_at, t.body_md AS t_body_md
+		FROM now_entries n
+		LEFT JOIN now_entry_translations t ON t.now_entry_id = n.id AND t.language = #{language.code}
+		ORDER BY n.created_at DESC, n.id DESC
+	</sql>
+
+	<select id="findAllWithTranslation" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+	</select>
+
+	<select id="findLatestWithTranslation" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		LIMIT 1
+	</select>
+
 	<select id="findLatest" resultType="NowEntry">
 		SELECT <include refid="columns"/>
 		FROM now_entries
@@ -40,6 +62,23 @@
 	<delete id="delete">
 		DELETE FROM now_entries
 		WHERE id = #{id}
+	</delete>
+
+	<select id="findTranslation" resultType="NowEntryTranslation">
+		SELECT body_md
+		FROM now_entry_translations
+		WHERE now_entry_id = #{id}
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO now_entry_translations (now_entry_id, language, body_md)
+		VALUES (#{id}, #{language.code}, #{translation.bodyMd})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM now_entry_translations
+		WHERE now_entry_id = #{id}
 	</delete>
 
 </mapper>

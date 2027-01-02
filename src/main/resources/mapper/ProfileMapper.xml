@@ -2,6 +2,20 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jince.site.mapper.ProfileMapper">
 
+	<!-- 公开页面用：个人信息和当前语言的翻译一起取出来（写法的说明见 PostMapper.xml） -->
+	<resultMap id="withTranslation" type="Profile" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="ProfileTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<select id="findWithTranslation" resultMap="withTranslation">
+		SELECT p.id, p.name, p.intro, p.about_md, p.email, p.github_url, p.updated_at,
+		       t.name AS t_name, t.intro AS t_intro, t.about_md AS t_about_md
+		FROM profile p
+		LEFT JOIN profile_translations t ON t.profile_id = p.id AND t.language = #{language.code}
+		WHERE p.id = 1
+	</select>
+
 	<select id="find" resultType="Profile">
 		SELECT id, name, intro, about_md, email, github_url, updated_at
 		FROM profile
@@ -18,5 +32,22 @@
 		    updated_at = now()
 		WHERE id = 1
 	</update>
+
+	<select id="findTranslation" resultType="ProfileTranslation">
+		SELECT name, intro, about_md
+		FROM profile_translations
+		WHERE profile_id = 1
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO profile_translations (profile_id, language, name, intro, about_md)
+		VALUES (1, #{language.code}, #{translation.name}, #{translation.intro}, #{translation.aboutMd})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM profile_translations
+		WHERE profile_id = 1
+	</delete>
 
 </mapper>

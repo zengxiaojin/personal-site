@@ -29,7 +29,7 @@ public class AdminProfileController {
 
 	@GetMapping
 	public String editForm(Model model) {
-		model.addAttribute("form", ProfileForm.from(profileService.get()));
+		model.addAttribute("form", profileService.getForm());
 		return FORM_VIEW;
 	}
 

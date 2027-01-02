@@ -359,6 +359,29 @@
 	line-height: 1.6;
 }
 
+/* 日文、英文的翻译：点标题展开 */
+.translation {
+	margin-bottom: 16px;
+	padding: 0 18px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+
+.translation summary {
+	padding: 12px 0;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.translation[open] summary {
+	margin-bottom: 4px;
+}
+
+.translation > .field__hint {
+	margin: 0 0 20px;
+}
+
 .form__actions {
 	display: flex;
 	align-items: center;

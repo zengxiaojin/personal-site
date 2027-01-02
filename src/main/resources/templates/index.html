@@ -9,11 +9,11 @@
 
 	<!-- 自我介绍 -->
 	<section class="intro">
-		<img th:if="${avatarUrl != null}" class="avatar" th:src="@{${avatarUrl}}" th:alt="${profile.name}" width="72" height="72">
+		<img th:if="${avatarUrl != null}" class="avatar" th:src="@{${avatarUrl}}" th:alt="${profile.name.text}" width="72" height="72">
 		<span th:if="${avatarUrl == null}" class="avatar avatar--text" aria-hidden="true"
-		      th:text="${#strings.substring(profile.name, 0, 1)}">曾</span>
-		<h1 class="intro__title" th:text="#{home.greeting(${profile.name})}">你好，我是曾进。</h1>
-		<p class="intro__text" th:text="${profile.intro}">自我介绍</p>
+		      th:text="${#strings.substring(profile.name.text, 0, 1)}" th:lang="${profile.name.lang}">曾</span>
+		<h1 class="intro__title" th:utext="#{home.greeting(${profile.name.toInlineHtml()})}">你好，我是曾进。</h1>
+		<p class="intro__text" th:text="${profile.intro.text}" th:lang="${profile.intro.lang}">自我介绍</p>
 	</section>
 
 	<!-- 近况 -->
@@ -22,10 +22,10 @@
 			<p class="label">
 				<span th:text="#{home.now.label}">近况</span>
 				·
-				<time th:datetime="${@dates.iso(now.entry.createdAt)}"
-				      th:text="${@dates.yearMonth(now.entry.createdAt, #locale)}">2026年11月</time>
+				<time th:datetime="${@dates.iso(now.createdAt)}"
+				      th:text="${@dates.yearMonth(now.createdAt, #locale)}">2026年11月</time>
 			</p>
-			<div class="prose prose--compact" th:utext="${now.html}">近况内容</div>
+			<div class="prose prose--compact" th:utext="${now.html.text}" th:lang="${now.html.lang}">近况内容</div>
 		</div>
 		<p class="more"><a class="link-arrow" th:href="@{/now}" th:text="#{home.now.more}">以前的近况</a></p>
 	</section>
@@ -38,7 +38,7 @@
 				<a class="row" th:href="@{/posts/{slug}(slug=${post.slug})}">
 					<time class="row__meta" th:datetime="${@dates.iso(post.publishedAt)}"
 					      th:text="${@dates.date(post.publishedAt)}">2026.11.16</time>
-					<span class="row__title" th:text="${post.title}">文章标题</span>
+					<span class="row__title" th:text="${post.title.text}" th:lang="${post.title.lang}">文章标题</span>
 				</a>
 			</li>
 		</ul>
@@ -51,8 +51,8 @@
 		<ul class="cards">
 			<li th:each="work : ${works}">
 				<a class="card" th:href="@{/works/{slug}(slug=${work.slug})}">
-					<span class="card__title" th:text="${work.title}">作品名</span>
-					<span class="card__text" th:text="${work.summary}">一句话说明</span>
+					<span class="card__title" th:text="${work.title.text}" th:lang="${work.title.lang}">作品名</span>
+					<span class="card__text" th:text="${work.summary.text}" th:lang="${work.summary.lang}">一句话说明</span>
 					<span class="card__meta" th:text="${work.year}">2026</span>
 				</a>
 			</li>
@@ -67,7 +67,7 @@
 			<li th:each="entry : ${journey}">
 				<div class="row">
 					<span class="row__meta" th:text="${entry.year}">2026</span>
-					<span class="row__title" th:text="${entry.title}">发生了什么</span>
+					<span class="row__title" th:text="${entry.title.text}" th:lang="${entry.title.lang}">发生了什么</span>
 				</div>
 			</li>
 		</ul>
@@ -80,8 +80,8 @@
 		<ul class="rows">
 			<li th:each="item : ${likes}">
 				<div class="row">
-					<span class="row__meta" th:text="${item.category}">类别</span>
-					<span class="row__title" th:text="${item.title}">名字</span>
+					<span class="row__meta" th:text="${item.category.text}" th:lang="${item.category.lang}">类别</span>
+					<span class="row__title" th:text="${item.title.text}" th:lang="${item.title.lang}">名字</span>
 				</div>
 			</li>
 		</ul>

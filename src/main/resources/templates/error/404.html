@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" th:with="isErrorPage=true" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(#{error.404.title}, #{error.404.body})}"></head>
 <body>
 

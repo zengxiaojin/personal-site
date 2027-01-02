@@ -39,7 +39,9 @@ class LanguageErrorPageTest {
 			HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
 			assertThat(response.statusCode()).isEqualTo(404);
-			assertThat(response.body()).contains(title).contains("href=\"" + expectedLink + "\"");
+			assertThat(response.body()).contains(title).contains("href=\"" + expectedLink + "\"")
+				// 不存在的页面没有其他语言版本，不能告诉搜索引擎有
+				.doesNotContain("rel=\"alternate\" hreflang");
 		}
 	}
 

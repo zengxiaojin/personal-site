@@ -1,5 +1,7 @@
 package com.jince.site.controller;
 
+import java.util.Locale;
+
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.web.bind.WebDataBinder;
@@ -7,8 +9,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.jince.site.config.AppProperties;
 import com.jince.site.config.LanguageFilter;
-import com.jince.site.entity.Profile;
+import com.jince.site.dto.ProfileView;
 import com.jince.site.service.ProfileService;
 import com.jince.site.support.SiteLanguage;
 
@@ -26,6 +29,8 @@ public class SiteModelAdvice {
 
 	private final ProfileService profileService;
 
+	private final AppProperties properties;
+
 	/** 头像照片放在 static/images/avatar.jpg。没有照片时页面上显示名字的第一个字 */
 	private final boolean hasAvatar = new ClassPathResource("static" + AVATAR_URL).exists();
 
@@ -33,8 +38,8 @@ public class SiteModelAdvice {
 	 * 每个页面的页头和页脚都要用到名字等信息，所以统一放进来。
 	 */
 	@ModelAttribute("profile")
-	public Profile profile() {
-		return profileService.get();
+	public ProfileView profile(Locale locale) {
+		return profileService.get(SiteLanguage.of(locale));
 	}
 
 	@ModelAttribute("avatarUrl")
@@ -48,6 +53,14 @@ public class SiteModelAdvice {
 	@ModelAttribute("languages")
 	public SiteLanguage[] languages() {
 		return SiteLanguage.values();
+	}
+
+	/**
+	 * 网站的正式地址，hreflang 里要写完整的网址。
+	 */
+	@ModelAttribute("siteUrl")
+	public String siteUrl() {
+		return properties.site().baseUrl();
 	}
 
 	/**

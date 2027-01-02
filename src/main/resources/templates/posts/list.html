@@ -19,7 +19,7 @@
 				<a class="row" th:href="@{/posts/{slug}(slug=${post.slug})}">
 					<time class="row__meta" th:datetime="${@dates.iso(post.publishedAt)}"
 					      th:text="${@dates.monthDay(post.publishedAt)}">11.16</time>
-					<span class="row__title" th:text="${post.title}">文章标题</span>
+					<span class="row__title" th:text="${post.title.text}" th:lang="${post.title.lang}">文章标题</span>
 				</a>
 			</li>
 		</ul>

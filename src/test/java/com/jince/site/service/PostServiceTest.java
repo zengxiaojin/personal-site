@@ -22,12 +22,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jince.site.TestData;
 import com.jince.site.config.AppProperties;
+import com.jince.site.dto.PostView;
 import com.jince.site.entity.Post;
 import com.jince.site.entity.PostStatus;
 import com.jince.site.exception.NotFoundException;
 import com.jince.site.form.PostForm;
 import com.jince.site.mapper.PostMapper;
 import com.jince.site.support.DateFormatter;
+import com.jince.site.support.SiteLanguage;
 
 /**
  * PostService 的单元测试。数据库部分用 Mockito 做的替身代替，所以不需要启动数据库。
@@ -92,9 +94,9 @@ class PostServiceTest {
 	@Test
 	@DisplayName("找不到文章时抛出 NotFoundException")
 	void getPublishedBySlugThrowsWhenMissing() {
-		when(postMapper.findPublishedBySlug("nothing")).thenReturn(null);
+		when(postMapper.findPublishedBySlug("nothing", SiteLanguage.ZH)).thenReturn(null);
 
-		assertThatThrownBy(() -> postService.getPublishedBySlug("nothing"))
+		assertThatThrownBy(() -> postService.getPublishedBySlug("nothing", SiteLanguage.ZH))
 			.isInstanceOf(NotFoundException.class);
 	}
 
@@ -106,13 +108,13 @@ class PostServiceTest {
 				OffsetDateTime.of(2025, 12, 31, 16, 0, 0, 0, ZoneOffset.UTC));
 		Post autumn = TestData.publishedPost("autumn", "秋天",
 				OffsetDateTime.of(2025, 10, 1, 3, 0, 0, 0, ZoneOffset.UTC));
-		when(postMapper.findPublished()).thenReturn(List.of(newYear, autumn));
+		when(postMapper.findPublished(SiteLanguage.ZH)).thenReturn(List.of(newYear, autumn));
 
-		Map<Integer, List<Post>> groups = postService.findPublishedGroupedByYear();
+		Map<Integer, List<PostView>> groups = postService.findPublishedGroupedByYear(SiteLanguage.ZH);
 
 		assertThat(groups.keySet()).containsExactly(2026, 2025);
-		assertThat(groups.get(2026)).containsExactly(newYear);
-		assertThat(groups.get(2025)).containsExactly(autumn);
+		assertThat(groups.get(2026)).extracting(PostView::slug).containsExactly("new-year");
+		assertThat(groups.get(2025)).extracting(PostView::slug).containsExactly("autumn");
 	}
 
 	@Test
