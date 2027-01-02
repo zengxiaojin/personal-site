@@ -12,13 +12,19 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum SiteLanguage {
 
-	ZH("", Locale.SIMPLIFIED_CHINESE),
-	JA("/ja", Locale.JAPANESE),
-	EN("/en", Locale.ENGLISH);
+	ZH("", Locale.SIMPLIFIED_CHINESE, "中", "中文"),
+	JA("/ja", Locale.JAPANESE, "日", "日本語"),
+	EN("/en", Locale.ENGLISH, "EN", "English");
 
 	private final String prefix;
 
 	private final Locale locale;
+
+	/** 切换按钮上显示的字 */
+	private final String label;
+
+	/** 完整的名字，鼠标停在按钮上时显示，读屏软件也会读 */
+	private final String fullName;
 
 	/**
 	 * 从网址判断语言：/ja/about 是日文，/about 是中文。

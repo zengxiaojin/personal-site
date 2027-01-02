@@ -10,6 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.jince.site.support.SiteLanguage;
 
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
@@ -27,7 +28,7 @@ public class LanguageFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
-		String path = request.getRequestURI();
+		String path = originalPath(request);
 		String prefix = SiteLanguage.fromPath(path).getPrefix();
 
 		if (prefix.isEmpty()) {
@@ -44,7 +45,23 @@ public class LanguageFilter extends OncePerRequestFilter {
 	}
 
 	/**
-	 * 包在原来的请求外面，只改一个答案：网站的根目录是 /ja。
+	 * 显示错误页时，请求会在服务器内部转到 /error，这时也要处理语言。
+	 */
+	@Override
+	protected boolean shouldNotFilterErrorDispatch() {
+		return false;
+	}
+
+	/**
+	 * 访问者打开的网址。转到 /error 之后，原来的网址要从 ERROR_REQUEST_URI 里取。
+	 */
+	public static String originalPath(HttpServletRequest request) {
+		String errorPath = (String) request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+		return errorPath != null ? errorPath : request.getRequestURI();
+	}
+
+	/**
+	 * 包在原来的请求外面，告诉后面的程序：网站的根目录是 /ja。
 	 */
 	private static class PrefixedRequest extends HttpServletRequestWrapper {
 
@@ -58,6 +75,13 @@ public class LanguageFilter extends OncePerRequestFilter {
 		@Override
 		public String getContextPath() {
 			return prefix;
+		}
+
+		/** 内部转到的 /error 前面没有 /ja，补上才和根目录对得上 */
+		@Override
+		public String getRequestURI() {
+			String uri = super.getRequestURI();
+			return uri.startsWith(prefix + "/") ? uri : prefix + uri;
 		}
 
 	}

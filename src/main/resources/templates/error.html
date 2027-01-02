@@ -3,7 +3,7 @@
   404 以外的错误页。数据库连不上时也可能显示这一页，
   所以这里不使用名字等来自数据库的内容。
 -->
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">

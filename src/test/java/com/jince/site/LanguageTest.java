@@ -68,4 +68,15 @@ class LanguageTest {
 			.andExpect(content().string(containsString(title + "</h1>")));
 	}
 
+	@ParameterizedTest
+	@CsvSource({ "/posts/hello, zh-CN", "/ja/posts/hello, ja", "/en/posts/hello, en" })
+	@DisplayName("切换按钮指向同一个页面的另外两种语言")
+	void switcherLinksToSamePageInOtherLanguages(String path, String language) throws Exception {
+		mockMvc.perform(get(path))
+			.andExpect(content().string(containsString("<html lang=\"" + language + "\"")))
+			.andExpect(content().string(containsString("href=\"/posts/hello\"")))
+			.andExpect(content().string(containsString("href=\"/ja/posts/hello\"")))
+			.andExpect(content().string(containsString("href=\"/en/posts/hello\"")));
+	}
+
 }
