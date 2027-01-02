@@ -60,4 +60,12 @@ class LanguageTest {
 			.andExpect(redirectedUrl(loginPage));
 	}
 
+	@ParameterizedTest
+	@CsvSource({ "/about, 关于", "/ja/about, 自己紹介", "/en/about, About" })
+	@DisplayName("页面上的文字按网址换成对应的语言")
+	void showsTextInCurrentLanguage(String path, String title) throws Exception {
+		mockMvc.perform(get(path))
+			.andExpect(content().string(containsString(title + "</h1>")));
+	}
+
 }
