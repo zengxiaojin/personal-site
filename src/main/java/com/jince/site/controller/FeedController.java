@@ -21,8 +21,8 @@ import com.jince.site.support.SiteLanguage;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 文章的订阅源（Atom 格式）。读者可以用 RSS 阅读器订阅 /feed.xml，
- * 日文版是 /ja/feed.xml，英文版是 /en/feed.xml。
+ * 文章的订阅源（Atom 格式）。读者可以用 RSS 阅读器订阅 /feed.xml（日文），
+ * 中文版是 /zh/feed.xml，英文版是 /en/feed.xml。
  */
 @Controller
 @RequiredArgsConstructor

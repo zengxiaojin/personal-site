@@ -29,11 +29,11 @@ class PersonalSiteApplicationTests {
 	private MockMvc mockMvc;
 
 	@Test
-	@DisplayName("首页能显示初始内容")
+	@DisplayName("首页默认是日文，并能显示初始内容")
 	void homePageShowsInitialContent() throws Exception {
 		mockMvc.perform(get("/"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("你好，我是曾进。")))
+			.andExpect(content().string(containsString("<html lang=\"ja\"")))
 			.andExpect(content().string(containsString("网站开张了")))
 			.andExpect(content().string(containsString("这个网站")));
 	}
@@ -54,7 +54,7 @@ class PersonalSiteApplicationTests {
 		mockMvc.perform(get("/feed.xml"))
 			.andExpect(status().isOk())
 			.andExpect(header().string("Content-Type", containsString("application/atom+xml")))
-			.andExpect(content().string(containsString("<title>网站开张了</title>")));
+			.andExpect(content().string(containsString("网站开张了</title>")));
 	}
 
 	@Test

@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 正文翻译的测试：/ja、/en 显示对应的翻译，没有翻译时显示中文。
+ * 正文翻译的测试：日文页和英文页显示对应的翻译，没有翻译时显示中文。
  * 每个测试结束后，写进数据库的翻译会自动撤销。
  */
 @SpringBootTest
@@ -40,7 +40,7 @@ class ContentTranslationTest {
 	void postIsShownInCurrentLanguage() throws Exception {
 		translatePost("サイトを公開しました", "最初の記事です。", "今日から**公開**します。");
 
-		assertThat(open("/ja/posts/hello"))
+		assertThat(open("/posts/hello"))
 			.contains("<h1 class=\"article__title\">サイトを公開しました</h1>")
 			.contains("<title>サイトを公開しました · ")
 			.contains("<meta name=\"description\" content=\"最初の記事です。\">")
@@ -49,9 +49,9 @@ class ContentTranslationTest {
 		assertThat(open("/en/posts/hello"))
 			.contains("<h1 class=\"article__title\" lang=\"zh-CN\">网站开张了</h1>")
 			.contains("<div class=\"prose\" lang=\"zh-CN\"><p>这个网站从今天开始运行。</p>");
-		assertThat(open("/ja/posts")).contains("<span class=\"row__title\">サイトを公開しました</span>");
+		assertThat(open("/posts")).contains("<span class=\"row__title\">サイトを公開しました</span>");
 		assertThat(open("/en/posts")).contains("<span class=\"row__title\" lang=\"zh-CN\">网站开张了</span>");
-		assertThat(open("/ja/")).contains("<span class=\"row__title\">サイトを公開しました</span>");
+		assertThat(open("/")).contains("<span class=\"row__title\">サイトを公開しました</span>");
 	}
 
 	@Test
@@ -59,13 +59,14 @@ class ContentTranslationTest {
 	void untranslatedPartFallsBackToChinese() throws Exception {
 		translatePost("サイトを公開しました", null, null);
 
-		assertThat(open("/ja/posts/hello"))
+		assertThat(open("/posts/hello"))
 			.contains("<h1 class=\"article__title\">サイトを公開しました</h1>")
 			.contains("<div class=\"prose\" lang=\"zh-CN\"><p>这个网站从今天开始运行。</p>");
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "/", "/posts", "/posts/hello", "/works", "/works/this-site", "/now", "/journey" })
+	@ValueSource(strings = { "/zh/", "/zh/posts", "/zh/posts/hello", "/zh/works", "/zh/works/this-site", "/zh/now",
+			"/zh/journey" })
 	@DisplayName("中文页仍然显示中文，正文不另外加语言标记")
 	void chinesePagesStayTheSame(String path) throws Exception {
 		translatePost("サイトを公開しました", "最初の記事です。", "本文");
@@ -83,13 +84,13 @@ class ContentTranslationTest {
 				VALUES (1, 'ja', '曾進', 'Java を勉強しています。', '**自己紹介**の本文')
 				""");
 
-		assertThat(open("/ja/"))
+		assertThat(open("/"))
 			.contains("はじめまして、曾進です。")
 			.contains("<p class=\"intro__text\">Java を勉強しています。</p>")
 			.contains("<meta name=\"description\" content=\"Java を勉強しています。\">")
 			.contains("<meta property=\"og:description\" content=\"Java を勉強しています。\">")
 			.contains("<title>曾進</title>");
-		assertThat(open("/ja/about")).contains("<div class=\"prose\"><p><strong>自己紹介</strong>の本文</p>");
+		assertThat(open("/about")).contains("<div class=\"prose\"><p><strong>自己紹介</strong>の本文</p>");
 		assertThat(open("/en/"))
 			.contains("Hi, I'm <span lang=\"zh-CN\">曾进</span>.")
 			.contains("<p class=\"intro__text\" lang=\"zh-CN\">正在学 Java");
@@ -115,7 +116,7 @@ class ContentTranslationTest {
 			.contains("<p class=\"article__lead\">A personal website.</p>")
 			.contains("<meta name=\"description\" content=\"A personal website.\">")
 			.contains("<p>Built with Java.</p>");
-		assertThat(open("/ja/works"))
+		assertThat(open("/works"))
 			.contains("<span class=\"card__title\" lang=\"zh-CN\">这个网站</span>")
 			.contains("<span class=\"card__text\" lang=\"zh-CN\">用 Spring Boot");
 	}
@@ -129,8 +130,8 @@ class ContentTranslationTest {
 				SELECT id, 'ja', '- 勉強中：Java' FROM now_entries ORDER BY created_at DESC LIMIT 1
 				""");
 
-		assertThat(open("/ja/")).contains("<div class=\"prose prose--compact\"><ul>\n<li>勉強中：Java</li>");
-		assertThat(open("/ja/now"))
+		assertThat(open("/")).contains("<div class=\"prose prose--compact\"><ul>\n<li>勉強中：Java</li>");
+		assertThat(open("/now"))
 			.contains("<div class=\"prose\"><ul>\n<li>勉強中：Java</li>")
 			.contains("<div class=\"row__body prose prose--compact\" lang=\"zh-CN\"><p>以前的近况内容</p>");
 	}
@@ -144,8 +145,8 @@ class ContentTranslationTest {
 				SELECT id, 'ja', 'このサイトを作り始めた' FROM journey_entries
 				""");
 
-		assertThat(open("/ja/")).contains("<span class=\"row__title\">このサイトを作り始めた</span>");
-		assertThat(open("/ja/journey"))
+		assertThat(open("/")).contains("<span class=\"row__title\">このサイトを作り始めた</span>");
+		assertThat(open("/journey"))
 			.contains("<span class=\"row__title\">このサイトを作り始めた</span>")
 			.contains("<span class=\"row__note\" lang=\"zh-CN\">补充说明的内容</span>");
 	}
@@ -162,7 +163,7 @@ class ContentTranslationTest {
 				SELECT id, 'ja', '本', '一冊目の本', '一つ目の感想' FROM like_items WHERE title = '第一本书'
 				""");
 
-		String likes = open("/ja/likes");
+		String likes = open("/likes");
 		assertThat(likes)
 			.containsOnlyOnce("<h2 class=\"label\">本</h2>")
 			.contains("<span class=\"row__title\">一冊目の本</span>")
@@ -170,7 +171,7 @@ class ContentTranslationTest {
 			.contains("<span class=\"row__title\" lang=\"zh-CN\">第二本书</span>")
 			.contains("<span class=\"row__note\" lang=\"zh-CN\">第二条感想</span>")
 			.doesNotContain(">书<");
-		assertThat(open("/ja/")).contains("<span class=\"row__meta\">本</span>").doesNotContain(">书<");
+		assertThat(open("/")).contains("<span class=\"row__meta\">本</span>").doesNotContain(">书<");
 		assertThat(open("/en/likes")).containsOnlyOnce("<h2 class=\"label\" lang=\"zh-CN\">书</h2>");
 	}
 
@@ -179,25 +180,25 @@ class ContentTranslationTest {
 	void feedFollowsLanguage() throws Exception {
 		translatePost("サイトを公開しました", null, "今日から公開します。");
 
-		assertThat(open("/ja/feed.xml"))
+		assertThat(open("/feed.xml"))
 			.contains("xml:lang=\"ja\"")
 			.contains("<title>サイトを公開しました</title>")
-			.contains("<link href=\"http://localhost:8080/ja/posts/hello\"/>")
-			.contains("<link rel=\"self\" href=\"http://localhost:8080/ja/feed.xml\"/>")
+			.contains("<link href=\"http://localhost:8080/posts/hello\"/>")
+			.contains("<link rel=\"self\" href=\"http://localhost:8080/feed.xml\"/>")
 			.contains("<summary xml:lang=\"zh-CN\">这个网站的第一篇文章。</summary>")
 			.contains("今日から公開します。");
-		assertThat(open("/feed.xml"))
+		assertThat(open("/zh/feed.xml"))
 			.contains("<title>网站开张了</title>")
-			.contains("<link href=\"http://localhost:8080/posts/hello\"/>");
+			.contains("<link href=\"http://localhost:8080/zh/posts/hello\"/>");
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "/, /", "/ja/, /", "/en/about, /about", "/posts/hello, /posts/hello", "/ja/works, /works" })
+	@CsvSource({ "/, /", "/zh/, /", "/en/about, /about", "/posts/hello, /posts/hello", "/zh/works, /works" })
 	@DisplayName("每个页面都告诉搜索引擎三种语言版本的地址")
 	void pageLinksToOtherLanguagesForSearchEngines(String path, String pagePath) throws Exception {
 		assertThat(open(path))
-			.contains("<link rel=\"alternate\" hreflang=\"zh\" href=\"http://localhost:8080" + pagePath + "\">")
-			.contains("<link rel=\"alternate\" hreflang=\"ja\" href=\"http://localhost:8080/ja" + pagePath + "\">")
+			.contains("<link rel=\"alternate\" hreflang=\"zh\" href=\"http://localhost:8080/zh" + pagePath + "\">")
+			.contains("<link rel=\"alternate\" hreflang=\"ja\" href=\"http://localhost:8080" + pagePath + "\">")
 			.contains("<link rel=\"alternate\" hreflang=\"en\" href=\"http://localhost:8080/en" + pagePath + "\">")
 			.contains("<link rel=\"alternate\" hreflang=\"x-default\" href=\"http://localhost:8080/en" + pagePath + "\">");
 	}
