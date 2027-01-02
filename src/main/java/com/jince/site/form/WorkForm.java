@@ -1,7 +1,12 @@
 package com.jince.site.form;
 
-import com.jince.site.entity.Work;
+import java.util.Map;
 
+import com.jince.site.entity.Work;
+import com.jince.site.entity.WorkTranslation;
+import com.jince.site.support.SiteLanguage;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -47,6 +52,9 @@ public class WorkForm {
 	@NotNull(message = "请填写排序数字")
 	private Integer sortOrder = 0;
 
+	/** 日文和英文的翻译，都可以不填 */
+	private Map<SiteLanguage, @Valid Translation> translations = SiteLanguage.blankTranslations(Translation::new);
+
 	public static WorkForm from(Work work) {
 		WorkForm form = new WorkForm();
 		form.setSlug(work.getSlug());
@@ -69,6 +77,43 @@ public class WorkForm {
 		work.setRepoUrl(repoUrl);
 		work.setYear(year);
 		work.setSortOrder(sortOrder);
+	}
+
+	/**
+	 * 作品的一种语言的翻译。留空的项目会显示中文。
+	 */
+	@Data
+	public static class Translation {
+
+		@Size(max = 200, message = "名字不能超过 200 个字")
+		private String title;
+
+		@Size(max = 300, message = "说明不能超过 300 个字")
+		private String summary;
+
+		private String bodyMd;
+
+		public static Translation from(WorkTranslation entity) {
+			Translation translation = new Translation();
+			translation.setTitle(entity.getTitle());
+			translation.setSummary(entity.getSummary());
+			translation.setBodyMd(entity.getBodyMd());
+			return translation;
+		}
+
+		public WorkTranslation toEntity() {
+			WorkTranslation entity = new WorkTranslation();
+			entity.setTitle(title);
+			entity.setSummary(summary);
+			entity.setBodyMd(bodyMd);
+			return entity;
+		}
+
+		/** 一项都没填 */
+		public boolean isEmpty() {
+			return title == null && summary == null && bodyMd == null;
+		}
+
 	}
 
 }

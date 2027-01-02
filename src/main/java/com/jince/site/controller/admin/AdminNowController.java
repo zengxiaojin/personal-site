@@ -36,10 +36,7 @@ public class AdminNowController {
 
 	@GetMapping("/new")
 	public String newForm(Model model) {
-		NowEntryForm form = new NowEntryForm();
-		// 新写近况时，先把上一次的内容带出来，在它的基础上修改
-		nowService.findLatest().ifPresent(latest -> form.setBodyMd(latest.getBodyMd()));
-		model.addAttribute("form", form);
+		model.addAttribute("form", nowService.getNewForm());
 		return FORM_VIEW;
 	}
 
@@ -56,7 +53,7 @@ public class AdminNowController {
 
 	@GetMapping("/{id}/edit")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("form", NowEntryForm.from(nowService.getById(id)));
+		model.addAttribute("form", nowService.getForm(id));
 		model.addAttribute("id", id);
 		return FORM_VIEW;
 	}

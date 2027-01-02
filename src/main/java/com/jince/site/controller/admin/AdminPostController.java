@@ -61,7 +61,7 @@ public class AdminPostController {
 
 	@GetMapping("/{id}/edit")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("form", PostForm.from(postService.getById(id)));
+		model.addAttribute("form", postService.getForm(id));
 		model.addAttribute("id", id);
 		return FORM_VIEW;
 	}

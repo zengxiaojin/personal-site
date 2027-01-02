@@ -58,7 +58,7 @@ public class AdminJourneyController {
 
 	@GetMapping("/{id}/edit")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("form", JourneyEntryForm.from(journeyService.getById(id)));
+		model.addAttribute("form", journeyService.getForm(id));
 		model.addAttribute("id", id);
 		return FORM_VIEW;
 	}

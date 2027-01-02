@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import com.jince.site.TestcontainersConfiguration;
 import com.jince.site.entity.Post;
 import com.jince.site.entity.PostStatus;
+import com.jince.site.support.SiteLanguage;
 
 /**
  * PostMapper 的测试：在真正的 PostgreSQL 上执行 SQL。
@@ -49,10 +50,10 @@ class PostMapperTest {
 		postMapper.insert(newPost("published-one", "已发布的文章", PostStatus.PUBLISHED, OffsetDateTime.now()));
 		postMapper.insert(newPost("draft-one", "草稿", PostStatus.DRAFT, null));
 
-		List<Post> published = postMapper.findPublished();
+		List<Post> published = postMapper.findPublished(SiteLanguage.ZH);
 
 		assertThat(published).extracting(Post::getSlug).contains("published-one").doesNotContain("draft-one");
-		assertThat(postMapper.findPublishedBySlug("draft-one")).isNull();
+		assertThat(postMapper.findPublishedBySlug("draft-one", SiteLanguage.ZH)).isNull();
 		assertThat(postMapper.findAll()).extracting(Post::getSlug).contains("published-one", "draft-one");
 	}
 
@@ -63,7 +64,7 @@ class PostMapperTest {
 		postMapper.insert(newPost("older", "旧文章", PostStatus.PUBLISHED, now.plusDays(1)));
 		postMapper.insert(newPost("newer", "新文章", PostStatus.PUBLISHED, now.plusDays(2)));
 
-		List<Post> latest = postMapper.findLatestPublished(2);
+		List<Post> latest = postMapper.findLatestPublished(2, SiteLanguage.ZH);
 
 		assertThat(latest).extracting(Post::getSlug).containsExactly("newer", "older");
 	}

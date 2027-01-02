@@ -20,9 +20,9 @@
 					<span class="row__meta"
 					      th:text="${entry.month != null} ? #{journey.month(${entry.month})} : ''">11月</span>
 					<div class="row__body">
-						<span class="row__title" th:text="${entry.title}">发生了什么</span>
-						<span class="row__note" th:if="${!#strings.isEmpty(entry.description)}"
-						      th:text="${entry.description}">补充说明</span>
+						<span class="row__title" th:text="${entry.title.text}" th:lang="${entry.title.lang}">发生了什么</span>
+						<span class="row__note" th:if="${!#strings.isEmpty(entry.description.text)}"
+						      th:text="${entry.description.text}" th:lang="${entry.description.lang}">补充说明</span>
 					</div>
 				</div>
 			</li>

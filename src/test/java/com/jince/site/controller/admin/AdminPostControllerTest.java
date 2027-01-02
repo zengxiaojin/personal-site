@@ -51,7 +51,7 @@ class AdminPostControllerTest {
 
 	@BeforeEach
 	void setUp() {
-		when(profileService.get()).thenReturn(TestData.profile());
+		when(profileService.get(any())).thenReturn(TestData.profile());
 	}
 
 	@Test

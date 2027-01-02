@@ -53,7 +53,7 @@ public class AdminLikeController {
 
 	@GetMapping("/{id}/edit")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("form", LikeItemForm.from(likeService.getById(id)));
+		model.addAttribute("form", likeService.getForm(id));
 		model.addAttribute("id", id);
 		return FORM_VIEW;
 	}

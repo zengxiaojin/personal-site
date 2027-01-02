@@ -9,7 +9,7 @@
 
 	<h1 class="page-title" th:text="#{about.title}">关于</h1>
 
-	<div class="prose" th:utext="${aboutHtml}">关于我的介绍</div>
+	<div class="prose" th:utext="${about.text}" th:lang="${about.lang}">关于我的介绍</div>
 
 	<section class="block"
 	         th:if="${!#strings.isEmpty(profile.email) or !#strings.isEmpty(profile.githubUrl)}">

@@ -48,5 +48,20 @@
 	有内容需要修改，请看下面的提示。
 </p>
 
+<!--
+  翻译的一格输入框。
+  path 是在表单里的位置（例：translations[JA].title），lang 是输入内容的语言；
+  rows 是行数，传 null 时是单行输入框；mono 为 true 时用写 Markdown 的等宽字体。
+-->
+<div th:fragment="translation-field(path, lang, label, maxlength, rows, mono)" class="field">
+	<label th:for="${path}" th:text="${label}">标题</label>
+	<input th:if="${rows == null}" type="text" th:id="${path}" th:field="*{__${path}__}" th:lang="${lang}"
+	       th:errorclass="is-invalid" th:maxlength="${maxlength}">
+	<textarea th:unless="${rows == null}" th:id="${path}" th:field="*{__${path}__}" th:lang="${lang}"
+	          th:errorclass="is-invalid" th:maxlength="${maxlength}" th:rows="${rows}"
+	          th:classappend="${mono} ? 'textarea--mono'"></textarea>
+	<p class="field__error" th:if="${#fields.hasErrors(path)}" th:errors="*{__${path}__}">错误提示</p>
+</div>
+
 </body>
 </html>

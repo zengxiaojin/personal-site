@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${post.title}, ${post.summary})}"></head>
+<head th:replace="~{fragments/layout :: head(${post.title.text}, ${post.summary.text})}"></head>
 <body>
 
 <header th:replace="~{fragments/layout :: header('posts')}"></header>
@@ -9,13 +9,13 @@
 
 	<article>
 		<header class="article__header">
-			<h1 class="article__title" th:text="${post.title}">文章标题</h1>
+			<h1 class="article__title" th:text="${post.title.text}" th:lang="${post.title.lang}">文章标题</h1>
 			<p class="article__meta">
 				<time th:datetime="${@dates.iso(post.publishedAt)}"
 				      th:text="${@dates.date(post.publishedAt)}">2026.11.16</time>
 			</p>
 		</header>
-		<div class="prose" th:utext="${bodyHtml}">正文</div>
+		<div class="prose" th:utext="${body.text}" th:lang="${body.lang}">正文</div>
 	</article>
 
 	<p class="more more--page"><a class="link-back" th:href="@{/posts}" th:text="#{posts.back}">全部文章</a></p>

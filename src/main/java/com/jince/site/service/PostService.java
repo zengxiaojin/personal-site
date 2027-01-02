@@ -9,12 +9,15 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jince.site.dto.PostView;
 import com.jince.site.entity.Post;
 import com.jince.site.entity.PostStatus;
+import com.jince.site.entity.PostTranslation;
 import com.jince.site.exception.NotFoundException;
 import com.jince.site.form.PostForm;
 import com.jince.site.mapper.PostMapper;
 import com.jince.site.support.DateFormatter;
+import com.jince.site.support.SiteLanguage;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,38 +34,42 @@ public class PostService {
 
 	private final DateFormatter dates;
 
-	public List<Post> findPublished() {
-		return postMapper.findPublished();
-	}
-
-	public List<Post> findLatestPublished(int limit) {
-		return postMapper.findLatestPublished(limit);
+	public List<PostView> findLatestPublished(int limit, SiteLanguage language) {
+		return postMapper.findLatestPublished(limit, language).stream()
+			.map(post -> PostView.of(post, language))
+			.toList();
 	}
 
 	/**
 	 * 已发布的文章按发布年份分组，新的年份在前。
 	 */
-	public Map<Integer, List<Post>> findPublishedGroupedByYear() {
-		Map<Integer, List<Post>> groups = new LinkedHashMap<>();
-		for (Post post : postMapper.findPublished()) {
-			groups.computeIfAbsent(dates.year(post.getPublishedAt()), year -> new ArrayList<>()).add(post);
+	public Map<Integer, List<PostView>> findPublishedGroupedByYear(SiteLanguage language) {
+		Map<Integer, List<PostView>> groups = new LinkedHashMap<>();
+		for (Post post : postMapper.findPublished(language)) {
+			groups.computeIfAbsent(dates.year(post.getPublishedAt()), year -> new ArrayList<>())
+				.add(PostView.of(post, language));
 		}
 		return groups;
 	}
 
-	public Post getPublishedBySlug(String slug) {
-		Post post = postMapper.findPublishedBySlug(slug);
+	public PostView getPublishedBySlug(String slug, SiteLanguage language) {
+		Post post = postMapper.findPublishedBySlug(slug, language);
 		if (post == null) {
 			throw new NotFoundException("没有这篇文章：" + slug);
 		}
-		return post;
+		return PostView.of(post, language);
 	}
 
 	public List<Post> findAll() {
 		return postMapper.findAll();
 	}
 
-	public Post getById(Long id) {
+	/** 编辑用的表单，包括已经填好的翻译 */
+	public PostForm getForm(Long id) {
+		return toForm(getById(id));
+	}
+
+	private Post getById(Long id) {
 		Post post = postMapper.findById(id);
 		if (post == null) {
 			throw new NotFoundException("没有这篇文章：id=" + id);
@@ -85,6 +92,7 @@ public class PostService {
 		form.applyTo(post);
 		setPublishedAtIfNeeded(post);
 		postMapper.insert(post);
+		saveTranslations(post.getId(), form);
 		log.info("文章已新建：id={}, slug={}", post.getId(), post.getSlug());
 		return post;
 	}
@@ -95,6 +103,7 @@ public class PostService {
 		form.applyTo(post);
 		setPublishedAtIfNeeded(post);
 		postMapper.update(post);
+		saveTranslations(id, form);
 		log.info("文章已更新：id={}, slug={}", id, post.getSlug());
 	}
 
@@ -110,6 +119,31 @@ public class PostService {
 	private void setPublishedAtIfNeeded(Post post) {
 		if (post.getStatus() == PostStatus.PUBLISHED && post.getPublishedAt() == null) {
 			post.setPublishedAt(OffsetDateTime.now());
+		}
+	}
+
+	/** 中文内容加上已经填好的翻译 */
+	private PostForm toForm(Post post) {
+		PostForm form = PostForm.from(post);
+		for (SiteLanguage language : SiteLanguage.translated()) {
+			PostTranslation translation = postMapper.findTranslation(post.getId(), language);
+			if (translation != null) {
+				form.getTranslations().put(language, PostForm.Translation.from(translation));
+			}
+		}
+		return form;
+	}
+
+	/**
+	 * 保存翻译：先全部删除，再把填了内容的语言重新写进去。
+	 */
+	private void saveTranslations(Long id, PostForm form) {
+		postMapper.deleteTranslations(id);
+		for (SiteLanguage language : SiteLanguage.translated()) {
+			PostForm.Translation translation = form.getTranslations().get(language);
+			if (!translation.isEmpty()) {
+				postMapper.insertTranslation(id, language, translation.toEntity());
+			}
 		}
 	}
 

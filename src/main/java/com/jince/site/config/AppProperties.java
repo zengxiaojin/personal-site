@@ -22,6 +22,12 @@ public record AppProperties(@Valid @NotNull Site site, @Valid @NotNull Admin adm
 	 * @param timeZone 显示日期时使用的时区
 	 */
 	public record Site(@NotBlank String baseUrl, @NotNull ZoneId timeZone) {
+
+		/** 去掉网址结尾多写的斜杠，后面拼接时才不会出现两个 */
+		public Site {
+			baseUrl = baseUrl == null ? null : baseUrl.replaceAll("/+$", "");
+		}
+
 	}
 
 	/**

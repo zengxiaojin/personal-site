@@ -69,6 +69,17 @@
 			<p class="field__error" th:if="${#fields.hasErrors('bodyMd')}" th:errors="*{bodyMd}">错误提示</p>
 		</div>
 
+		<!-- 日文、英文的翻译：已经填过或有错误时自动展开 -->
+		<details class="translation" th:each="translation : ${form.translations}"
+		         th:with="language=${translation.key}, path=${'translations[' + translation.key.name() + ']'}, lang=${translation.key.code}"
+		         th:open="${!translation.value.isEmpty() or #fields.hasErrors(path + '.*')}">
+			<summary th:text="${language.adminName + '（可以不填）'}">日文（可以不填）</summary>
+			<p class="field__hint">留空的项目会显示中文。</p>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.title'}, ${lang}, '名字', 200, null, false)}"></div>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.summary'}, ${lang}, '一句话说明', 300, 2, false)}"></div>
+			<div th:replace="~{admin/layout :: translation-field(${path + '.bodyMd'}, ${lang}, '详细介绍', null, 16, true)}"></div>
+		</details>
+
 		<div class="form__actions">
 			<button type="submit" class="button button--primary">保存</button>
 			<a th:href="@{/admin/works}">取消</a>

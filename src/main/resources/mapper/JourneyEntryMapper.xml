@@ -6,17 +6,33 @@
 		id, year, month, title, description, created_at, updated_at
 	</sql>
 
+	<!-- 公开页面用：历程和当前语言的翻译一起取出来（写法的说明见 PostMapper.xml） -->
+	<resultMap id="withTranslation" type="JourneyEntry" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="JourneyEntryTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<sql id="selectWithTranslation">
+		SELECT j.id, j.year, j.month, j.title, j.description, j.created_at, j.updated_at,
+		       t.title AS t_title, t.description AS t_description
+		FROM journey_entries j
+		LEFT JOIN journey_entry_translations t ON t.journey_entry_id = j.id AND t.language = #{language.code}
+		ORDER BY j.year DESC, j.month DESC NULLS LAST, j.id DESC
+	</sql>
+
+	<select id="findAllWithTranslation" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+	</select>
+
+	<select id="findRecent" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		LIMIT #{limit}
+	</select>
+
 	<select id="findAll" resultType="JourneyEntry">
 		SELECT <include refid="columns"/>
 		FROM journey_entries
 		ORDER BY year DESC, month DESC NULLS LAST, id DESC
-	</select>
-
-	<select id="findRecent" resultType="JourneyEntry">
-		SELECT <include refid="columns"/>
-		FROM journey_entries
-		ORDER BY year DESC, month DESC NULLS LAST, id DESC
-		LIMIT #{limit}
 	</select>
 
 	<select id="findById" resultType="JourneyEntry">
@@ -43,6 +59,23 @@
 	<delete id="delete">
 		DELETE FROM journey_entries
 		WHERE id = #{id}
+	</delete>
+
+	<select id="findTranslation" resultType="JourneyEntryTranslation">
+		SELECT title, description
+		FROM journey_entry_translations
+		WHERE journey_entry_id = #{id}
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO journey_entry_translations (journey_entry_id, language, title, description)
+		VALUES (#{id}, #{language.code}, #{translation.title}, #{translation.description})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM journey_entry_translations
+		WHERE journey_entry_id = #{id}
 	</delete>
 
 </mapper>

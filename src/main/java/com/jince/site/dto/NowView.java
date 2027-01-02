@@ -1,9 +1,11 @@
 package com.jince.site.dto;
 
-import com.jince.site.entity.NowEntry;
+import java.time.OffsetDateTime;
 
 /**
- * 页面显示用的近况：原始数据加上转换好的 HTML。
+ * 公开页面显示用的近况。
+ *
+ * @param html 转换成 HTML 的内容
  */
-public record NowView(NowEntry entry, String html) {
+public record NowView(OffsetDateTime createdAt, LocalizedText html) {
 }

@@ -1,14 +1,15 @@
 package com.jince.site.controller;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.jince.site.dto.NowView;
-import com.jince.site.service.MarkdownService;
 import com.jince.site.service.NowService;
+import com.jince.site.support.SiteLanguage;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,13 +22,9 @@ public class NowController {
 
 	private final NowService nowService;
 
-	private final MarkdownService markdownService;
-
 	@GetMapping("/now")
-	public String now(Model model) {
-		List<NowView> entries = nowService.findAll().stream()
-			.map(entry -> new NowView(entry, markdownService.toHtml(entry.getBodyMd())))
-			.toList();
+	public String now(Model model, Locale locale) {
+		List<NowView> entries = nowService.findAll(SiteLanguage.of(locale));
 		if (!entries.isEmpty()) {
 			model.addAttribute("now", entries.getFirst());
 			model.addAttribute("archive", entries.subList(1, entries.size()));

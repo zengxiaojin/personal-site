@@ -59,7 +59,7 @@ public class AdminWorkController {
 
 	@GetMapping("/{id}/edit")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("form", WorkForm.from(workService.getById(id)));
+		model.addAttribute("form", workService.getForm(id));
 		model.addAttribute("id", id);
 		return FORM_VIEW;
 	}

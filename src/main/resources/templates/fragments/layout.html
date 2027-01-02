@@ -10,15 +10,22 @@
 <head th:fragment="head(pageTitle, description)">
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${pageTitle == null} ? ${profile.name} : ${pageTitle + ' · ' + profile.name}">曾进</title>
-	<meta name="description" th:content="${description == null} ? ${profile.intro} : ${description}">
+	<title th:text="${pageTitle == null} ? ${profile.name.text} : ${pageTitle + ' · ' + profile.name.text}">曾进</title>
+	<meta name="description" th:content="${description == null} ? ${profile.intro.text} : ${description}">
 	<meta name="color-scheme" content="light dark">
 	<meta property="og:type" content="website">
-	<meta property="og:site_name" th:content="${profile.name}">
-	<meta property="og:title" th:content="${pageTitle == null} ? ${profile.name} : ${pageTitle}">
-	<meta property="og:description" th:content="${description == null} ? ${profile.intro} : ${description}">
+	<meta property="og:site_name" th:content="${profile.name.text}">
+	<meta property="og:title" th:content="${pageTitle == null} ? ${profile.name.text} : ${pageTitle}">
+	<meta property="og:description" th:content="${description == null} ? ${profile.intro.text} : ${description}">
+	<!-- 告诉搜索引擎这一页的三种语言版本在哪里；使用其他语言的人（x-default）看英文版。错误页没有其他版本，不写 -->
+	<th:block th:unless="${isErrorPage}">
+		<th:block th:each="language : ${languages}">
+			<link rel="alternate" th:hreflang="${language.code}" th:href="${siteUrl + language.prefix + pagePath}">
+		</th:block>
+		<link rel="alternate" hreflang="x-default" th:href="${siteUrl + '/en' + pagePath}">
+	</th:block>
 	<link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-	<link rel="alternate" type="application/atom+xml" th:href="@{/feed.xml}" th:title="${profile.name}">
+	<link rel="alternate" type="application/atom+xml" th:href="@{/feed.xml}" th:title="${profile.name.text}">
 	<link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 
@@ -27,7 +34,7 @@
 <!-- 页头：active 是当前所在的栏目，对应的导航文字会加深 -->
 <header th:fragment="header(active)" class="site-header">
 	<nav class="site-header__inner" th:aria-label="#{nav.label}">
-		<a class="site-header__name" th:href="@{/}" th:text="${profile.name}">曾进</a>
+		<a class="site-header__name" th:href="@{/}" th:text="${profile.name.text}" th:lang="${profile.name.lang}">曾进</a>
 		<ul class="site-header__nav">
 			<li><a th:href="@{/posts}" th:text="#{nav.posts}"
 			       th:classappend="${active == 'posts'} ? 'is-active'"
@@ -70,7 +77,7 @@
 			</li>
 			<li><a th:href="@{/feed.xml}" th:text="#{footer.rss}">订阅</a></li>
 		</ul>
-		<p>© <span th:text="${@dates.currentYear()}">2026</span> <span th:text="${profile.name}">曾进</span></p>
+		<p>© <span th:text="${@dates.currentYear()}">2026</span> <span th:text="${profile.name.text}" th:lang="${profile.name.lang}">曾进</span></p>
 	</div>
 </footer>
 

@@ -9,21 +9,21 @@
 
 	<h1 class="page-title" th:text="#{likes.title}">喜欢的东西</h1>
 
-	<p class="empty" th:if="${likesByCategory.isEmpty()}" th:text="#{likes.empty}">还没有记录。</p>
+	<p class="empty" th:if="${likeGroups.isEmpty()}" th:text="#{likes.empty}">还没有记录。</p>
 
 	<!-- 按类别分组 -->
-	<section class="block block--first" th:each="group : ${likesByCategory}">
-		<h2 class="label" th:text="${group.key}">类别</h2>
+	<section class="block block--first" th:each="group : ${likeGroups}" th:with="category=${group.getFirst().category}">
+		<h2 class="label" th:text="${category.text}" th:lang="${category.lang}">类别</h2>
 		<ul class="rows">
-			<li th:each="item : ${group.value}">
+			<li th:each="item : ${group}">
 				<div class="row row--top">
 					<div class="row__body">
 						<a class="row__title" th:if="${!#strings.isEmpty(item.url)}" th:href="${item.url}"
-						   rel="noopener" th:text="${item.title}">名字</a>
+						   rel="noopener" th:text="${item.title.text}" th:lang="${item.title.lang}">名字</a>
 						<span class="row__title" th:if="${#strings.isEmpty(item.url)}"
-						      th:text="${item.title}">名字</span>
-						<span class="row__note" th:if="${!#strings.isEmpty(item.note)}"
-						      th:text="${item.note}">一句话感想</span>
+						      th:text="${item.title.text}" th:lang="${item.title.lang}">名字</span>
+						<span class="row__note" th:if="${!#strings.isEmpty(item.note.text)}"
+						      th:text="${item.note.text}" th:lang="${item.note.lang}">一句话感想</span>
 					</div>
 				</div>
 			</li>

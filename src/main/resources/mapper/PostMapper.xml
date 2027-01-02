@@ -6,26 +6,37 @@
 		id, slug, title, summary, body_md, status, published_at, created_at, updated_at
 	</sql>
 
-	<select id="findPublished" resultType="Post">
-		SELECT <include refid="columns"/>
-		FROM posts
-		WHERE status = 'PUBLISHED'
-		ORDER BY published_at DESC, id DESC
+	<!-- 公开页面用：文章和当前语言的翻译一起取出来。
+	     t_ 开头的列放进 Post 的 translation 里；没有翻译时，LEFT JOIN 仍然会取出文章 -->
+	<resultMap id="withTranslation" type="Post" autoMapping="true">
+		<id property="id" column="id"/>
+		<association property="translation" javaType="PostTranslation" columnPrefix="t_" autoMapping="true"/>
+	</resultMap>
+
+	<sql id="selectWithTranslation">
+		SELECT p.id, p.slug, p.title, p.summary, p.body_md, p.status, p.published_at, p.created_at, p.updated_at,
+		       t.title AS t_title, t.summary AS t_summary, t.body_md AS t_body_md
+		FROM posts p
+		LEFT JOIN post_translations t ON t.post_id = p.id AND t.language = #{language.code}
+	</sql>
+
+	<select id="findPublished" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		WHERE p.status = 'PUBLISHED'
+		ORDER BY p.published_at DESC, p.id DESC
 	</select>
 
-	<select id="findLatestPublished" resultType="Post">
-		SELECT <include refid="columns"/>
-		FROM posts
-		WHERE status = 'PUBLISHED'
-		ORDER BY published_at DESC, id DESC
+	<select id="findLatestPublished" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		WHERE p.status = 'PUBLISHED'
+		ORDER BY p.published_at DESC, p.id DESC
 		LIMIT #{limit}
 	</select>
 
-	<select id="findPublishedBySlug" resultType="Post">
-		SELECT <include refid="columns"/>
-		FROM posts
-		WHERE status = 'PUBLISHED'
-		  AND slug = #{slug}
+	<select id="findPublishedBySlug" resultMap="withTranslation">
+		<include refid="selectWithTranslation"/>
+		WHERE p.status = 'PUBLISHED'
+		  AND p.slug = #{slug}
 	</select>
 
 	<select id="findAll" resultType="Post">
@@ -69,6 +80,23 @@
 	<delete id="delete">
 		DELETE FROM posts
 		WHERE id = #{id}
+	</delete>
+
+	<select id="findTranslation" resultType="PostTranslation">
+		SELECT title, summary, body_md
+		FROM post_translations
+		WHERE post_id = #{id}
+		  AND language = #{language.code}
+	</select>
+
+	<insert id="insertTranslation">
+		INSERT INTO post_translations (post_id, language, title, summary, body_md)
+		VALUES (#{id}, #{language.code}, #{translation.title}, #{translation.summary}, #{translation.bodyMd})
+	</insert>
+
+	<delete id="deleteTranslations">
+		DELETE FROM post_translations
+		WHERE post_id = #{id}
 	</delete>
 
 </mapper>

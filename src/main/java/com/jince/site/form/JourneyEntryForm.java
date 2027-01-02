@@ -1,7 +1,12 @@
 package com.jince.site.form;
 
-import com.jince.site.entity.JourneyEntry;
+import java.util.Map;
 
+import com.jince.site.entity.JourneyEntry;
+import com.jince.site.entity.JourneyEntryTranslation;
+import com.jince.site.support.SiteLanguage;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +35,9 @@ public class JourneyEntryForm {
 
 	private String description;
 
+	/** 日文和英文的翻译，都可以不填 */
+	private Map<SiteLanguage, @Valid Translation> translations = SiteLanguage.blankTranslations(Translation::new);
+
 	public static JourneyEntryForm from(JourneyEntry entry) {
 		JourneyEntryForm form = new JourneyEntryForm();
 		form.setYear(entry.getYear());
@@ -44,6 +52,38 @@ public class JourneyEntryForm {
 		entry.setMonth(month);
 		entry.setTitle(title);
 		entry.setDescription(description);
+	}
+
+	/**
+	 * 历程的一种语言的翻译。留空的项目会显示中文。
+	 */
+	@Data
+	public static class Translation {
+
+		@Size(max = 200, message = "不能超过 200 个字")
+		private String title;
+
+		private String description;
+
+		public static Translation from(JourneyEntryTranslation entity) {
+			Translation translation = new Translation();
+			translation.setTitle(entity.getTitle());
+			translation.setDescription(entity.getDescription());
+			return translation;
+		}
+
+		public JourneyEntryTranslation toEntity() {
+			JourneyEntryTranslation entity = new JourneyEntryTranslation();
+			entity.setTitle(title);
+			entity.setDescription(description);
+			return entity;
+		}
+
+		/** 一项都没填 */
+		public boolean isEmpty() {
+			return title == null && description == null;
+		}
+
 	}
 
 }

@@ -40,6 +40,15 @@ class ProdConfigTest {
 		});
 	}
 
+	@Test
+	@DisplayName("正式地址结尾多写了斜杠时，会自动去掉")
+	void removesTrailingSlashFromBaseUrl() {
+		contextRunner.withPropertyValues(ALL_VARIABLES)
+			.withPropertyValues("SITE_BASE_URL=https://example.dev/")
+			.run(context -> assertThat(context.getBean(AppProperties.class).site().baseUrl())
+				.isEqualTo("https://example.dev"));
+	}
+
 	@ParameterizedTest
 	@ValueSource(strings = { "ADMIN_USERNAME", "ADMIN_PASSWORD", "SITE_BASE_URL" })
 	@DisplayName("漏填任何一个环境变量，都不能启动")
