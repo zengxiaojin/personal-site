@@ -15,15 +15,13 @@ spring:
     # 没有指定环境时按本地开发处理；线上通过 SPRING_PROFILES_ACTIVE=prod 切换
     default: local
 
-  # 页面上的文字放在 messages.properties 里
+  # 页面上的文字放在 messages.properties（中文）、messages_ja 和 messages_en 里。
+  # 用哪种语言由网址决定，见 PathLocaleResolver
   messages:
     basename: messages
     fallback-to-system-locale: false
 
   web:
-    # 目前只有中文版。以后加日文、英文时，改成按网址切换语言
-    locale: zh_CN
-    locale-resolver: fixed
     resources:
       # CSS 等静态文件的网址里带上内容的哈希值，文件一改网址就变，
       # 所以可以放心让浏览器长期缓存

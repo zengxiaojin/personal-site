@@ -3,6 +3,7 @@ package com.jince.site.support;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,8 @@ public class DateFormatter {
 
 	private static final DateTimeFormatter YEAR_MONTH = DateTimeFormatter.ofPattern("yyyy年M月");
 
+	private static final DateTimeFormatter YEAR_MONTH_EN = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+
 	private final ZoneId zone;
 
 	public DateFormatter(AppProperties properties) {
@@ -37,9 +40,10 @@ public class DateFormatter {
 		return time == null ? "" : MONTH_DAY.format(time.atZoneSameInstant(zone));
 	}
 
-	/** 例：2026年11月 */
-	public String yearMonth(OffsetDateTime time) {
-		return time == null ? "" : YEAR_MONTH.format(time.atZoneSameInstant(zone));
+	/** 例：2026年11月，英文是 Nov 2026 */
+	public String yearMonth(OffsetDateTime time, Locale locale) {
+		DateTimeFormatter formatter = Locale.ENGLISH.equals(locale) ? YEAR_MONTH_EN : YEAR_MONTH;
+		return time == null ? "" : formatter.format(time.atZoneSameInstant(zone));
 	}
 
 	/** 例：2026 */

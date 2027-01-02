@@ -45,6 +45,16 @@
 			       th:classappend="${active == 'about'} ? 'is-active'"
 			       th:aria-current="${active == 'about'} ? 'page'">关于</a></li>
 		</ul>
+		<!-- 切换语言：打开同一个页面的其他语言版本 -->
+		<ul class="site-header__languages" th:aria-label="#{nav.language}">
+			<li th:each="language : ${languages}" th:with="tag=${language.locale.toLanguageTag()}">
+				<a th:href="${language.prefix + pagePath}" th:text="${language.label}"
+				   th:title="${language.fullName}" th:aria-label="${language.fullName}"
+				   th:lang="${tag}" th:hreflang="${tag}"
+				   th:classappend="${language.locale == #locale} ? 'is-active'"
+				   th:aria-current="${language.locale == #locale} ? 'true'">中</a>
+			</li>
+		</ul>
 	</nav>
 </header>
 

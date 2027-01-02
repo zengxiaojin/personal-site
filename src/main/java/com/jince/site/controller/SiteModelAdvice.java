@@ -7,9 +7,12 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.jince.site.config.LanguageFilter;
 import com.jince.site.entity.Profile;
 import com.jince.site.service.ProfileService;
+import com.jince.site.support.SiteLanguage;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -37,6 +40,24 @@ public class SiteModelAdvice {
 	@ModelAttribute("avatarUrl")
 	public String avatarUrl() {
 		return hasAvatar ? AVATAR_URL : null;
+	}
+
+	/**
+	 * 页头的语言切换按钮。
+	 */
+	@ModelAttribute("languages")
+	public SiteLanguage[] languages() {
+		return SiteLanguage.values();
+	}
+
+	/**
+	 * 去掉语言前缀后的网址：/ja/about 和 /en/about 都是 /about。
+	 * 切换按钮在它前面加上各自的前缀，就能打开同一个页面的其他语言版本。
+	 */
+	@ModelAttribute("pagePath")
+	public String pagePath(HttpServletRequest request) {
+		String path = LanguageFilter.originalPath(request);
+		return path.substring(SiteLanguage.fromPath(path).getPrefix().length());
 	}
 
 	/**

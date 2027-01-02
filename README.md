@@ -2,7 +2,7 @@
 
 曾进的个人网站：**[zengjin.dev](https://zengjin.dev)**。用来记录学到的东西、做过的东西和喜欢的东西，打算一直维护下去。
 
-目前只有中文版，以后会加上日文版和英文版。
+界面支持中文、日文和英文，可以在页头切换。文章、自我介绍等正文目前只有中文，以后会加上翻译。
 
 ## 有什么
 
@@ -18,6 +18,8 @@
 | `/likes` | 喜欢的东西 |
 | `/about` | 关于 |
 | `/feed.xml` | 文章的订阅源（Atom 格式） |
+
+网址前面加上 `/ja` 是日文版，加上 `/en` 是英文版，例如 `/ja/about`。没有前缀的是中文版。
 
 **管理后台**（`/admin`，需要登录）
 
@@ -73,7 +75,7 @@ docker compose stop
 ```
 src/main/java/com/jince/site
 ├── PersonalSiteApplication.java   启动类
-├── config        设置：登录和权限、配置项
+├── config        设置：登录和权限、语言、配置项
 ├── controller    接收请求，决定显示哪个页面
 │   └── admin     管理后台的页面
 ├── service       业务逻辑
@@ -82,13 +84,15 @@ src/main/java/com/jince/site
 ├── form          管理后台表单的输入内容和校验规则
 ├── dto           页面显示用的数据
 ├── exception     自定义的异常
-└── support       辅助类（日期显示）
+└── support       辅助类（日期显示、网站支持的语言）
 
 src/main/resources
 ├── application.yml          所有环境共用的设置
 ├── application-local.yml    本地开发专用
 ├── application-prod.yml     线上专用
-├── messages.properties      公开页面上的固定文字
+├── messages.properties      公开页面上的固定文字（中文）
+├── messages_ja.properties   同上（日文）
+├── messages_en.properties   同上（英文）
 ├── db/migration             建表脚本（Flyway）
 ├── mapper                   SQL（MyBatis 的 XML）
 ├── templates                页面模板（Thymeleaf）

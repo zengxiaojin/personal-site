@@ -26,6 +26,13 @@
 	--radius: 16px;
 }
 
+/* 日文页面用日文字体。同一个汉字，中文字体和日文字体的写法不一样（例：直、骨、海）。
+   日文字体里没有简体字，所以最后仍然写上中文字体，还没翻译的内容才不会变成宋体 */
+:root:lang(ja) {
+	--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP",
+		"Yu Gothic Medium", "Yu Gothic", Meiryo, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
 /* 深色模式：跟随访问者系统的设置 */
 @media (prefers-color-scheme: dark) {
 	:root {
@@ -126,6 +133,7 @@ a:focus-visible {
 
 .site-header__name {
 	flex: none;
+	margin-right: auto;
 	color: var(--text);
 	font-size: 16px;
 	font-weight: 600;
@@ -140,18 +148,37 @@ a:focus-visible {
 	white-space: nowrap;
 }
 
-.site-header__nav a {
+/* 切换语言 */
+.site-header__languages {
+	display: flex;
+	margin-right: -6px;
+	padding: 0 0 0 10px;
+	border-left: 1px solid var(--line);
+	list-style: none;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+/* 字很小，四周留白让手指更容易点中 */
+.site-header__languages a {
+	padding: 6px;
+}
+
+.site-header__nav a,
+.site-header__languages a {
 	color: var(--text-faint);
 	transition: color 0.2s;
 }
 
 .site-header__name:hover,
-.site-header__nav a:hover {
+.site-header__nav a:hover,
+.site-header__languages a:hover {
 	color: var(--text);
 	text-decoration: none;
 }
 
-.site-header__nav a.is-active {
+.site-header__nav a.is-active,
+.site-header__languages a.is-active {
 	color: var(--text);
 }
 
@@ -519,15 +546,35 @@ a.card:hover .card__title {
 }
 
 /* =========================================================
+   窄屏幕的页头：一行放不下，第一行是名字和语言，第二行是导航
+   ========================================================= */
+@media (max-width: 680px) {
+	.site-header__inner {
+		flex-wrap: wrap;
+		gap: 8px 16px;
+		height: auto;
+		padding-top: 12px;
+		padding-bottom: 12px;
+	}
+
+	.site-header__nav {
+		order: 1;
+		width: 100%;
+		gap: 18px;
+	}
+
+	.site-header__languages {
+		padding-left: 0;
+		border-left: 0;
+	}
+}
+
+/* =========================================================
    手机
    ========================================================= */
 @media (max-width: 560px) {
 	:root {
 		--gutter: 20px;
-	}
-
-	.site-header__nav {
-		gap: 16px;
 	}
 
 	.page {

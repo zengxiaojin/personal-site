@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(null, null)}"></head>
 <body>
 
@@ -23,7 +23,7 @@
 				<span th:text="#{home.now.label}">近况</span>
 				·
 				<time th:datetime="${@dates.iso(now.entry.createdAt)}"
-				      th:text="${@dates.yearMonth(now.entry.createdAt)}">2026年11月</time>
+				      th:text="${@dates.yearMonth(now.entry.createdAt, #locale)}">2026年11月</time>
 			</p>
 			<div class="prose prose--compact" th:utext="${now.html}">近况内容</div>
 		</div>
